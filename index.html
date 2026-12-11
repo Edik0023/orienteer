@@ -4,15 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Orienteer Travel — пошук та бронювання турів</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="description" content="Orienteer Travel — концепт сайту турагенції: пошук турів, фільтри, обране, порівняння, кошик і оформлення бронювання в три кроки.">
+<meta name="theme-color" content="#1b7479">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232b9a9c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23fdf8ee' stroke-width='3'/%3E%3Cpath d='M42 22 L35 35 L22 42 L29 29 Z' fill='%23fdf8ee'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%232b9a9c'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:site_name" content="Orienteer Travel">
+<meta property="og:title" content="Orienteer Travel — пошук та бронювання турів">
+<meta property="og:description" content="Концепт сайту турагенції: каталог турів з фільтрами, обране, порівняння та бронювання онлайн.">
+<meta property="og:image" content="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&h=630&q=70">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=70" fetchpriority="high">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
-<script>
-tailwind.config = { theme: { extend: { fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] } } } };
-</script>
 <style>
   :root { --brand: #0284c7; }
   html { scroll-behavior: smooth; }
@@ -403,6 +410,7 @@ html.dark #night{ display:block; }
 .tab-content:not(.hidden) > section, .tab-content:not(.hidden) > div{ animation:bloomIn .6s ease both; }
 html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(15,60,70,.6)); }
 </style>
+<style id="tailwind">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Manrope,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.-right-0\.5{right:-.125rem}.-top-0\.5{top:-.125rem}.bottom-2{bottom:.5rem}.bottom-5{bottom:1.25rem}.left-2{left:.5rem}.left-3{left:.75rem}.right-2{right:.5rem}.right-2\.5{right:.625rem}.right-3{right:.75rem}.right-4{right:1rem}.right-5{right:1.25rem}.top-0{top:0}.top-1\/2{top:50%}.top-2{top:.5rem}.top-3{top:.75rem}.top-4{top:1rem}.z-10{z-index:10}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.col-span-2{grid-column:span 2/span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-6{margin-top:1.5rem;margin-bottom:1.5rem}.-mb-px{margin-bottom:-1px}.-mt-4{margin-top:-1rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:.25rem}.ml-2{margin-left:.5rem}.ml-auto{margin-left:auto}.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mr-2{margin-right:.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.line-clamp-1{-webkit-line-clamp:1}.line-clamp-1,.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}.line-clamp-2{-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2{height:.5rem}.h-20{height:5rem}.h-28{height:7rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-56{height:14rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-44{max-height:11rem}.max-h-64{max-height:16rem}.max-h-\[70vh\]{max-height:70vh}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-1\/2{width:50%}.w-1\/3{width:33.333333%}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-20{width:5rem}.w-24{width:6rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-72{width:18rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[200px\]{min-width:200px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0{gap:0}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-x>:not([hidden])~:not([hidden]){--tw-divide-x-reverse:0;border-right-width:calc(1px*var(--tw-divide-x-reverse));border-left-width:calc(1px*(1 - var(--tw-divide-x-reverse)))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-gray-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(243 244 246/var(--tw-divide-opacity,1))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.break-all{word-break:break-all}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-y{border-top-width:1px}.border-b,.border-y{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-emerald-600{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246/var(--tw-border-opacity,1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235/var(--tw-border-opacity,1))}.border-gray-700{--tw-border-opacity:1;border-color:rgb(55 65 81/var(--tw-border-opacity,1))}.border-gray-800{--tw-border-opacity:1;border-color:rgb(31 41 55/var(--tw-border-opacity,1))}.border-sky-100{--tw-border-opacity:1;border-color:rgb(224 242 254/var(--tw-border-opacity,1))}.border-sky-600{--tw-border-opacity:1;border-color:rgb(2 132 199/var(--tw-border-opacity,1))}.border-transparent{border-color:transparent}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235/var(--tw-bg-opacity,1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251/var(--tw-bg-opacity,1))}.bg-gray-800{--tw-bg-opacity:1;background-color:rgb(31 41 55/var(--tw-bg-opacity,1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-sky-700{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/15{background-color:hsla(0,0%,100%,.15)}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-gradient-to-t{background-image:linear-gradient(to top,var(--tw-gradient-stops))}.from-black{--tw-gradient-from:#000 var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-black\/75{--tw-gradient-from:rgba(0,0,0,.75) var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-black\/10{--tw-gradient-to:rgba(0,0,0,.1) var(--tw-gradient-to-position)}.bg-cover{background-size:cover}.bg-center{background-position:50%}.object-cover{-o-object-fit:cover;object-fit:cover}.p-0\.5{padding:.125rem}.p-10{padding:2.5rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.\!py-1{padding-top:.25rem!important;padding-bottom:.25rem!important}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-4{padding-bottom:1rem}.pb-8{padding-bottom:2rem}.pl-8{padding-left:2rem}.pr-1{padding-right:.25rem}.pr-2{padding-right:.5rem}.pr-3{padding-right:.75rem}.pr-9{padding-right:2.25rem}.pt-1{padding-top:.25rem}.pt-10{padding-top:2.5rem}.pt-12{padding-top:3rem}.pt-14{padding-top:3.5rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-bottom{vertical-align:bottom}.font-sans{font-family:Manrope,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219/var(--tw-text-opacity,1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81/var(--tw-text-opacity,1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-sky-500{--tw-text-opacity:1;color:rgb(14 165 233/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.line-through{text-decoration-line:line-through}.accent-rose-500{accent-color:#f43f5e}.accent-sky-600{accent-color:#0284c7}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-500{transition-duration:.5s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.last\:border-0:last-child{border-width:0}.hover\:border-rose-300:hover{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.hover\:border-sky-500:hover{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.hover\:bg-black:hover{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235/var(--tw-bg-opacity,1))}.hover\:bg-gray-700:hover{--tw-bg-opacity:1;background-color:rgb(55 65 81/var(--tw-bg-opacity,1))}.hover\:bg-sky-100:hover{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.hover\:bg-sky-600:hover{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:bg-white\/25:hover{background-color:hsla(0,0%,100%,.25)}.hover\:text-amber-500:hover{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.hover\:text-gray-600:hover{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.hover\:text-rose-500:hover{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.hover\:text-rose-700:hover{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.hover\:text-sky-600:hover{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.hover\:shadow-md:hover,.hover\:shadow-xl:hover{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.focus\:border-sky-500:focus{--tw-border-opacity:1;border-color:rgb(14 165 233/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.disabled\:opacity-40:disabled{opacity:.4}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width:640px){.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:h-auto{height:auto}.sm\:w-56{width:14rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2{gap:.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}}@media (min-width:768px){.md\:col-span-1{grid-column:span 1/span 1}.md\:col-span-2{grid-column:span 2/span 2}.md\:col-span-3{grid-column:span 3/span 3}.md\:col-span-4{grid-column:span 4/span 4}.md\:h-64{height:16rem}.md\:w-64{width:16rem}.md\:w-auto{width:auto}.md\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:p-8{padding:2rem}.md\:pl-0{padding-left:0}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:top-28{top:7rem}.lg\:col-span-1{grid-column:span 1/span 1}.lg\:col-span-3{grid-column:span 3/span 3}.lg\:hidden{display:none}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.lg\:divide-y-0>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(0px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(0px*var(--tw-divide-y-reverse))}}@media (min-width:1280px){.xl\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 </head>
 <body class="bg-slate-50 text-gray-800 font-sans min-h-screen flex flex-col">
 <canvas id="night" aria-hidden="true"></canvas>
@@ -419,14 +427,13 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     </div>
     <div class="flex items-center gap-3 ml-auto">
       <button onclick="openModal('callback-modal')" class="hover:text-white transition"><i class="fa-solid fa-headset mr-1.5"></i>Зворотний дзвінок</button>
-      <button onclick="openStaffLogin()" class="hover:text-white transition" title="Вхід для персоналу"><i class="fa-solid fa-user-shield mr-1.5"></i><span class="hidden md:inline">Для персоналу</span></button>
       <select id="currency-select" onchange="setCurrency(this.value)" aria-label="Валюта"
               class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs focus:outline-none">
         <option value="UAH">₴ UAH</option>
         <option value="USD">$ USD</option>
         <option value="EUR">€ EUR</option>
       </select>
-      <button onclick="toggleTheme()" title="Тема" class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 transition">
+      <button onclick="toggleTheme()" title="Тема" class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 transition" aria-label="Змінити тему">
         <i id="theme-icon" class="fa-solid fa-moon"></i>
       </button>
     </div>
@@ -442,15 +449,15 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     </button>
 
     <div class="flex items-center gap-1 sm:gap-2">
-      <button onclick="switchTab('favorites')" title="Обране" class="relative p-2 text-gray-600 hover:text-rose-500 transition">
+      <button onclick="switchTab('favorites')" title="Обране" class="relative p-2 text-gray-600 hover:text-rose-500 transition" aria-label="Обране">
         <i class="fa-solid fa-heart text-lg"></i>
         <span id="fav-count" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
       </button>
-      <button onclick="openCompare()" title="Порівняння" class="relative p-2 text-gray-600 hover:text-amber-500 transition">
+      <button onclick="openCompare()" title="Порівняння" class="relative p-2 text-gray-600 hover:text-amber-500 transition" aria-label="Порівняння">
         <i class="fa-solid fa-scale-balanced text-lg"></i>
         <span id="cmp-count" class="hidden absolute -top-0.5 -right-0.5 bg-amber-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
       </button>
-      <button onclick="openModal('cart-modal')" title="Кошик" class="relative p-2 text-gray-600 hover:text-sky-600 transition">
+      <button onclick="openModal('cart-modal')" title="Кошик" class="relative p-2 text-gray-600 hover:text-sky-600 transition" aria-label="Кошик">
         <i class="fa-solid fa-cart-shopping text-lg"></i>
         <span id="cart-count" class="hidden absolute -top-0.5 -right-0.5 bg-sky-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
       </button>
@@ -487,45 +494,45 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 
       <form onsubmit="handleSearch(event)" class="mt-6 bg-white rounded-2xl shadow-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
         <div class="md:col-span-3">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Країна</label>
+          <label for="s-country" class="block text-[11px] font-bold text-gray-500 mb-1">Країна</label>
           <div class="relative">
             <i class="fa-solid fa-earth-europe absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
             <select id="s-country" onchange="fillResorts()" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500"></select>
           </div>
         </div>
         <div class="md:col-span-3">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Курорт</label>
+          <label for="s-resort" class="block text-[11px] font-bold text-gray-500 mb-1">Курорт</label>
           <div class="relative">
             <i class="fa-solid fa-umbrella-beach absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
             <select id="s-resort" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500"></select>
           </div>
         </div>
         <div class="md:col-span-2">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Виліт з</label>
+          <label for="s-city" class="block text-[11px] font-bold text-gray-500 mb-1">Виліт з</label>
           <select id="s-city" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
            <option>Варшава</option><option>Кишинів</option>
           </select>
         </div>
         <div class="md:col-span-2">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Дата вильоту</label>
+          <label for="s-date" class="block text-[11px] font-bold text-gray-500 mb-1">Дата вильоту</label>
           <input id="s-date" type="date" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
         </div>
         <div class="md:col-span-2">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Ночей</label>
+          <label for="s-nights" class="block text-[11px] font-bold text-gray-500 mb-1">Ночей</label>
           <select id="s-nights" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
             <option value="7">7</option><option value="10" selected>10</option><option value="14">14</option>
           </select>
         </div>
         <div class="md:col-span-3">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Дорослі</label>
+          <label for="s-adults" class="block text-[11px] font-bold text-gray-500 mb-1">Дорослі</label>
           <input id="s-adults" type="number" min="1" max="6" value="1" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
         </div>
         <div class="md:col-span-3">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Діти (до 12)</label>
+          <label for="s-kids" class="block text-[11px] font-bold text-gray-500 mb-1">Діти (до 12)</label>
           <input id="s-kids" type="number" min="0" max="4" value="0" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
         </div>
         <div class="md:col-span-4">
-          <label class="block text-[11px] font-bold text-gray-500 mb-1">Пошук за назвою готелю</label>
+          <label for="s-query" class="block text-[11px] font-bold text-gray-500 mb-1">Пошук за назвою готелю</label>
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
             <input id="s-query" type="text" placeholder="Напр. Rixos" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
@@ -580,15 +587,15 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     </div>
     <div class="spring-grid">
       <div class="spring-tile">
-        <img loading="lazy" onerror="this.style.display='none'" alt="Весняне цвітіння біля моря" src="https://images.unsplash.com/photo-1709318495033-bddc9e5c9a7c?auto=format&fit=crop&w=900&q=70">
+        <img loading="lazy" decoding="async" onerror="this.style.display='none'" alt="Весняне цвітіння біля моря" src="https://images.unsplash.com/photo-1709318495033-bddc9e5c9a7c?auto=format&fit=crop&w=900&q=70">
         <div class="cap"><b>Цвітіння біля моря</b><small>БЕРЕЗЕНЬ — ТРАВЕНЬ</small></div>
       </div>
       <button type="button" onclick="quickPick('greece')" class="spring-tile">
-        <img loading="lazy" onerror="this.style.display='none'" alt="Іонічне море, Греція" src="https://images.unsplash.com/photo-1587974136998-4fcc253b6183?auto=format&fit=crop&w=1000&q=70">
+        <img loading="lazy" decoding="async" onerror="this.style.display='none'" alt="Іонічне море, Греція" src="https://images.unsplash.com/photo-1587974136998-4fcc253b6183?auto=format&fit=crop&w=1000&q=70">
         <div class="cap"><b>Іонічне море</b><small>ТУРИ ДО ГРЕЦІЇ <i class="fa-solid fa-arrow-right ml-1"></i></small></div>
       </button>
       <div class="spring-tile">
-        <img loading="lazy" onerror="this.style.display='none'" alt="Берег, квіти і вода" src="https://images.unsplash.com/photo-1748624188404-f4d07e94046e?auto=format&fit=crop&w=900&q=70">
+        <img loading="lazy" decoding="async" onerror="this.style.display='none'" alt="Берег, квіти і вода" src="https://images.unsplash.com/photo-1748624188404-f4d07e94046e?auto=format&fit=crop&w=900&q=70">
         <div class="cap"><b>Берег, квіти і вода</b><small>ТЕПЛИЙ ВІТЕР З МОРЯ</small></div>
       </div>
     </div>
@@ -664,7 +671,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     <!-- RESULTS -->
     <div class="lg:col-span-3 space-y-4">
       <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 flex flex-wrap items-center gap-3 justify-between">
-        <p class="text-sm text-gray-600"><span id="results-count" class="font-bold text-gray-900">0</span> турів знайдено</p>
+        <p class="text-sm text-gray-600">Знайдено турів: <span id="results-count" class="font-bold text-gray-900">0</span></p>
         <div class="flex items-center gap-2">
           <select id="sort-select" onchange="applyFilters()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500">
             <option value="popular">Спочатку популярні</option>
@@ -674,8 +681,8 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
             <option value="discount">За знижкою</option>
           </select>
           <div class="flex bg-gray-100 rounded-xl p-0.5">
-            <button onclick="setView('grid')" id="view-grid" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-grip"></i></button>
-            <button onclick="setView('list')" id="view-list" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-list"></i></button>
+            <button onclick="setView('grid')" id="view-grid" aria-label="Плиткою" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-grip"></i></button>
+            <button onclick="setView('list')" id="view-list" aria-label="Списком" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-list"></i></button>
           </div>
         </div>
       </div>
@@ -751,15 +758,15 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     </p>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
       <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">48 000+</p><p class="text-xs text-gray-500 mt-1">туристів</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">12</p><p class="text-xs text-gray-500 mt-1">країн</p></div>
-      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">1 200+</p><p class="text-xs text-gray-500 mt-1">готелів у базі</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p id="about-countries" class="text-2xl font-extrabold text-sky-600">6</p><p class="text-xs text-gray-500 mt-1">країн</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p id="about-hotels" class="text-2xl font-extrabold text-sky-600">20</p><p class="text-xs text-gray-500 mt-1">готелів у каталозі</p></div>
       <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">9.4</p><p class="text-xs text-gray-500 mt-1">середня оцінка сервісу</p></div>
     </div>
   </div>
   <div class="grid md:grid-cols-3 gap-4">
     <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-map-location-dot text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Офіс у Києві</h3><p class="text-xs text-gray-500 mt-1">вул. Хрещатик, 22, офіс 305</p></div>
     <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-envelope text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Пошта</h3><p class="text-xs text-gray-500 mt-1">hello@orienteer.travel</p></div>
-    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-file-contract text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Ліцензія</h3><p class="text-xs text-gray-500 mt-1">Турагент, договір-оферта на сайті</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-file-contract text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Ліцензія</h3><p class="text-xs text-gray-500 mt-1">Концепт-проєкт: реальної ліцензії немає</p></div>
   </div>
 </div>
 
@@ -777,11 +784,6 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
     <div class="col-span-2 md:col-span-1">
       <div class="flex items-center gap-2 text-white"><i class="fa-solid fa-compass text-sky-500 text-xl"></i><span class="font-extrabold">Orienteer Travel</span></div>
       <p class="text-xs mt-3 leading-relaxed">Туроператор повного циклу. Підбір, бронювання та супровід турів онлайн.</p>
-      <div class="flex gap-3 mt-4 text-lg">
-        <a href="#" class="hover:text-white transition" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-        <a href="#" class="hover:text-white transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#" class="hover:text-white transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
-      </div>
     </div>
     <div>
       <p class="text-white font-bold text-xs mb-3">Напрямки</p>
@@ -810,10 +812,10 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
       </ul>
     </div>
   </div>
-  <div class="border-t border-gray-800 py-4 text-center text-xs">© 2026 Orienteer Travel. Усі права захищені.</div>
+  <div class="border-t border-gray-800 py-4 px-4 text-center text-xs leading-relaxed">© 2026 Orienteer Travel · Навчальний концепт-проєкт для портфоліо. Компанія, ціни та контакти вигадані, бронювання й оплата не здійснюються.</div>
 </footer>
 
-<button onclick="window.scrollTo({top:0,behavior:'smooth'})" id="to-top"
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" id="to-top" aria-label="Нагору"
         class="hidden fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-sky-600 hover:bg-sky-700 text-white shadow-lg transition">
   <i class="fa-solid fa-arrow-up"></i>
 </button>
@@ -823,10 +825,10 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 <!-- ================= MODAL: TOUR ================= -->
 <div id="tour-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-start md:items-center justify-center p-3 overflow-y-auto" onclick="backdropClose(event,'tour-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-4xl w-full my-6 shadow-2xl relative">
-    <button onclick="closeModal('tour-modal')" class="absolute top-3 right-3 z-10 w-9 h-9 bg-white/90 hover:bg-white rounded-full text-gray-700 shadow"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'tour-modal\')" aria-label="Закрити" class="absolute top-3 right-3 z-10 w-9 h-9 bg-white/90 hover:bg-white rounded-full text-gray-700 shadow"><i class="fa-solid fa-xmark"></i></button>
     <div class="grid md:grid-cols-2 gap-0">
       <div class="p-4">
-        <img id="gal-main" src="" alt="Фото готелю" class="w-full h-56 md:h-64 object-cover rounded-xl">
+        <img id="gal-main" alt="Фото готелю" class="w-full h-56 md:h-64 object-cover rounded-xl">
         <div id="gal-thumbs" class="flex gap-2 mt-2"></div>
       </div>
       <div class="p-4 md:pl-0 space-y-3">
@@ -878,13 +880,13 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
   <div class="modal-box bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
     <div class="flex items-center justify-between mb-4">
       <h3 class="font-bold text-gray-900"><i class="fa-solid fa-user-shield text-sky-600 mr-2"></i>Вхід для персоналу</h3>
-      <button onclick="closeModal('staff-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+      <button onclick="closeModal(\'staff-modal\')" aria-label="Закрити" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="staff-form" onsubmit="handleStaffLogin(event)" class="space-y-3">
       <input id="staff-email" type="email" required autocomplete="username" placeholder="Робочий email" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
       <div class="relative">
         <input id="staff-pass" type="password" required autocomplete="current-password" placeholder="Пароль" class="w-full px-3 py-2 pr-9 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
-        <button type="button" onclick="togglePass('staff-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><i class="fa-regular fa-eye"></i></button>
+        <button type="button" aria-label="Показати пароль" onclick="togglePass('staff-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><i class="fa-regular fa-eye"></i></button>
       </div>
       <p id="staff-error" class="hidden text-xs text-rose-600"></p>
       <button type="submit" class="w-full bg-gray-900 hover:bg-black text-white text-sm font-bold py-2.5 rounded-xl"><i class="fa-solid fa-right-to-bracket mr-1.5"></i>Увійти в адмін-панель</button>
@@ -896,7 +898,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
   <div class="modal-box bg-white rounded-2xl shadow-xl w-full max-w-2xl p-5 my-6">
     <div class="flex items-center justify-between mb-4">
       <h3 id="adm-tour-title" class="font-bold text-gray-900">Тур</h3>
-      <button onclick="closeModal('adm-tour-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+      <button onclick="closeModal(\'adm-tour-modal\')" aria-label="Закрити" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="adm-tour-form" onsubmit="admSaveTour(event)" class="grid grid-cols-2 gap-3"></form>
   </div>
@@ -904,7 +906,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 
 <div id="cart-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'cart-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-lg w-full p-5 relative space-y-4 max-h-[90vh] overflow-y-auto">
-    <button onclick="closeModal('cart-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'cart-modal\')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
     <h2 class="text-lg font-bold text-gray-900">Кошик</h2>
     <div id="cart-items-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
     <div class="flex gap-2">
@@ -924,7 +926,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 <!-- ================= MODAL: CHECKOUT ================= -->
 <div id="checkout-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'checkout-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-md w-full p-5 relative space-y-4">
-    <button onclick="closeModal('checkout-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'checkout-modal\')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
     <h2 class="text-lg font-bold text-gray-900">Оформлення</h2>
     <div class="flex items-center gap-2 text-[11px] font-bold">
       <span id="step-dot-1" class="px-2 py-1 rounded-lg">1. Контакти</span>
@@ -973,7 +975,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 <!-- ================= MODAL: COMPARE ================= -->
 <div id="compare-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'compare-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-3xl w-full p-5 relative max-h-[90vh] overflow-auto">
-    <button onclick="closeModal('compare-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'compare-modal\')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
     <h2 class="text-lg font-bold text-gray-900 mb-4">Порівняння турів</h2>
     <div id="compare-body" class="overflow-x-auto"></div>
   </div>
@@ -982,7 +984,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 <!-- ================= MODAL: AUTH ================= -->
 <div id="auth-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'auth-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-sm w-full p-5 relative space-y-4">
-    <button onclick="closeModal('auth-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'auth-modal\')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
     <div class="flex border-b border-gray-100 text-xs font-bold text-center">
       <button id="tab-login-btn" onclick="switchAuthTab('login')" class="w-1/2 py-2 border-b-2 border-sky-600 text-sky-600">Вхід</button>
       <button id="tab-register-btn" onclick="switchAuthTab('register')" class="w-1/2 py-2 border-b-2 border-transparent text-gray-400 hover:text-gray-600">Реєстрація</button>
@@ -991,7 +993,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
       <input id="login-email" type="email" required placeholder="Email" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
       <div class="relative">
         <input id="login-pass" type="password" required placeholder="Пароль" class="w-full px-3 py-2 pr-9 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
-        <button type="button" onclick="togglePass('login-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"><i class="fa-regular fa-eye"></i></button>
+        <button type="button" aria-label="Показати пароль" onclick="togglePass('login-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"><i class="fa-regular fa-eye"></i></button>
       </div>
       <p id="login-error" class="hidden text-xs text-rose-600"></p>
       <button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-sm transition">Увійти</button>
@@ -1011,7 +1013,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
 <!-- ================= MODAL: CALLBACK ================= -->
 <div id="callback-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'callback-modal')">
   <div class="modal-box bg-white rounded-2xl max-w-sm w-full p-5 relative space-y-3">
-    <button onclick="closeModal('callback-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <button onclick="closeModal(\'callback-modal\')" aria-label="Закрити" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
     <h2 class="text-lg font-bold text-gray-900">Замовити дзвінок</h2>
     <p class="text-xs text-gray-500">Передзвонимо протягом 10 хвилин у робочий час.</p>
     <form onsubmit="sendCallback(event)" class="space-y-3">
@@ -1022,6 +1024,7 @@ html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(1
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =========================================================
    ORIENTEER TRAVEL — логіка сайту (дані в базі Supabase; кошик, обране і тема — у браузері)
@@ -1210,11 +1213,11 @@ function buildDirections() {
     const list = toursData.filter(t => t.country === c.id && !t.hidden);
     const min = list.length ? Math.min(...list.map(t => t.price)) : 0;
     return `<button onclick="quickPick('${c.id}')" class="relative h-28 rounded-2xl overflow-hidden group text-left">
-      <img src="${c.img}" alt="${c.name}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      <img loading="lazy" decoding="async" src="${c.img}" alt="${c.name}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
       <span class="absolute inset-0 bg-gradient-to-t from-black/75 to-black/10"></span>
       <span class="absolute bottom-2 left-3 right-3 text-white">
         <span class="block font-bold text-sm">${c.name}</span>
-        <span class="block text-[11px] text-gray-200">від ${money(min)} · ${list.length} турів</span>
+        <span class="block text-[11px] text-gray-200">від ${money(min)} · ${list.length} ${plural(list.length, 'тур', 'тури', 'турів')}</span>
       </span></button>`;
   }).join('');
 }
@@ -1323,9 +1326,9 @@ function cardHtml(t, compact) {
     ${t.hot ? '<span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-1 rounded-lg">Гарячий тур</span>' : ''}
     ${disc ? `<span class="bg-amber-400 text-gray-900 text-[10px] font-bold px-2 py-1 rounded-lg">−${disc}%</span>` : ''}`;
   const actions = `
-    <button onclick="event.stopPropagation(); toggleFav(${t.id})" title="В обране" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full text-gray-600 shadow flex items-center justify-center">
+    <button onclick="event.stopPropagation(); toggleFav(${t.id})" title="В обране" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full text-gray-600 shadow flex items-center justify-center" aria-label="В обране">
       <i class="${isFav ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart"></i></button>
-    <button onclick="event.stopPropagation(); toggleCompare(${t.id})" title="Порівняти" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow flex items-center justify-center ${inCmp ? 'text-amber-500' : 'text-gray-600'}">
+    <button onclick="event.stopPropagation(); toggleCompare(${t.id})" title="Порівняти" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow flex items-center justify-center ${inCmp ? 'text-amber-500' : 'text-gray-600'}" aria-label="Порівняти">
       <i class="fa-solid fa-scale-balanced text-xs"></i></button>`;
   const timer = t.hot ? `<p class="text-[10px] font-bold text-rose-500 mt-1"><i class="fa-regular fa-clock mr-1"></i>до кінця: <span class="cd" data-deadline="${t.deadline}"></span></p>` : '';
   const info = `
@@ -1338,7 +1341,7 @@ function cardHtml(t, compact) {
   if (compact === 'list') {
     return `<div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row overflow-hidden cursor-pointer" onclick="openTourModal(${t.id})">
       <div class="relative sm:w-56 h-40 sm:h-auto shrink-0">
-        <img src="${t.img}" alt="${esc(t.title)}" class="w-full h-full object-cover">
+        <img loading="lazy" decoding="async" src="${t.img}" alt="${esc(t.title)}" class="w-full h-full object-cover">
         <div class="absolute top-2 left-2 flex gap-1">${badges}</div>
         <div class="absolute top-2 right-2 flex gap-1">${actions}</div>
       </div>
@@ -1364,7 +1367,7 @@ function cardHtml(t, compact) {
   }
   return `<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-100 flex flex-col group cursor-pointer" onclick="openTourModal(${t.id})">
     <div class="relative h-44 overflow-hidden">
-      <img src="${t.img}" alt="${esc(t.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      <img loading="lazy" decoding="async" src="${t.img}" alt="${esc(t.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
       <div class="absolute top-2 left-2 flex gap-1">${badges}</div>
       <div class="absolute top-2 right-2 flex gap-1">${actions}</div>
     </div>
@@ -1445,7 +1448,7 @@ function openCompare() {
       ['Ціна', t => `<span class="font-black text-sky-600">${money(t.price)}</span>`]
     ];
     body.innerHTML = `<table class="w-full text-xs border-collapse">
-      <thead><tr><th></th>${list.map(t => `<th class="p-2 align-bottom"><img src="${t.img}" alt="${esc(t.title)}" class="w-full h-20 object-cover rounded-lg mb-1">
+      <thead><tr><th></th>${list.map(t => `<th class="p-2 align-bottom"><img loading="lazy" decoding="async" src="${t.img}" alt="${esc(t.title)}" class="w-full h-20 object-cover rounded-lg mb-1">
         <button onclick="toggleCompare(${t.id});openCompare()" class="text-[10px] text-rose-500">прибрати</button></th>`).join('')}</tr></thead>
       <tbody>${rows.map(([label, fn], idx) => `<tr class="${idx % 2 ? 'bg-gray-50' : ''}">
         <td class="p-2 font-bold text-gray-500 whitespace-nowrap">${label}</td>
@@ -1469,7 +1472,7 @@ function openTourModal(id) {
   document.getElementById('m-kids').value = clampInt(document.getElementById('s-kids').value, 0, MAX_KIDS);
   galSelect(0);
   document.getElementById('gal-thumbs').innerHTML = t.gallery.map((g, i) =>
-    `<button onclick="galSelect(${i})" class="flex-1"><img src="${g}" alt="${esc(t.title)} — фото ${i + 1}" class="h-14 w-full object-cover rounded-lg border-2 border-transparent hover:border-sky-500"></button>`).join('');
+    `<button onclick="galSelect(${i})" class="flex-1"><img loading="lazy" decoding="async" src="${g}" alt="${esc(t.title)} — фото ${i + 1}" class="h-14 w-full object-cover rounded-lg border-2 border-transparent hover:border-sky-500"></button>`).join('');
   setTourTab(tourTab);
   updateModalPrice();
   openModal('tour-modal');
@@ -1568,7 +1571,7 @@ function updateCartUI() {
     list.innerHTML = cart.map((it, i) => {
       const t = toursData.find(x => x.id === it.id);
       return `<div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-xl">
-        <img src="${t.img}" alt="${esc(t.title)}" class="w-12 h-12 rounded-lg object-cover">
+        <img loading="lazy" decoding="async" src="${t.img}" alt="${esc(t.title)}" class="w-12 h-12 rounded-lg object-cover">
         <div class="flex-1 min-w-0">
           <strong class="block text-gray-800 text-xs truncate">${esc(t.title)}</strong>
           <span class="text-[10px] text-gray-400 block">${t.countryName} · ${it.nights} ночей</span>
@@ -1584,7 +1587,7 @@ function updateCartUI() {
         </div>
         <div class="text-right">
           <span class="font-bold text-sky-600 text-xs block">${money(tourTotal(t, it.nights, it.people, it.kids))}</span>
-          <button onclick="removeFromCart(${i})" class="text-rose-500 hover:text-rose-700 text-xs mt-1"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="removeFromCart(${i})" aria-label="Видалити з кошика" class="text-rose-500 hover:text-rose-700 text-xs mt-1"><i class="fa-solid fa-trash"></i></button>
         </div></div>`;
     }).join('');
   }
@@ -1787,9 +1790,20 @@ function orderFromDb(o) {
     name:o.name, phone:o.phone, email:o.email, note:o.note, items:o.items || [], subtotal:o.subtotal, promoCode:o.promo_code,
     promoDiscount:o.promo_discount, fullPayDiscount:o.full_pay_discount, total:o.total, paidNow:o.paid_now, status:o.status };
 }
+function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
 function setHeroStats() {
   const list = toursData.filter(t => !t.hidden);
-  document.getElementById('hero-stats').textContent = `${list.length} готелів у ${new Set(list.map(t => t.country)).size} країнах`;
+  const hotels = list.length, countries = new Set(list.map(t => t.country)).size;
+  document.getElementById('hero-stats').textContent = `${hotels} ${plural(hotels, 'готель', 'готелі', 'готелів')} у ${countries} ${plural(countries, 'країні', 'країнах', 'країнах')}`;
+  const ac = document.getElementById('about-countries'), ah = document.getElementById('about-hotels');
+  if (ac) ac.textContent = countries;
+  if (ah) ah.textContent = hotels;
 }
 function showDbBanner() {
   const d = document.createElement('div');
@@ -2016,7 +2030,7 @@ async function renderAdmin(force) {
         ${admBtn('dash','Огляд','fa-chart-pie')}${admBtn('orders','Замовлення','fa-receipt')}${admBtn('tours','Тури','fa-hotel')}
         ${admBtn('users','Користувачі','fa-users')}${admBtn('promos','Промокоди','fa-ticket')}${admBtn('reviews','Відгуки','fa-comments')}
         ${admBtn('settings','Налаштування','fa-gear')}
-        <button onclick="admReload()" title="Оновити з бази" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-600 hover:border-sky-500"><i class="fa-solid fa-rotate"></i></button>
+        <button onclick="admReload()" title="Оновити з бази" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-600 hover:border-sky-500" aria-label="Оновити з бази"><i class="fa-solid fa-rotate"></i></button>
       </div>
     </div>`;
   const need = ADM_NEEDS[admTab].filter(w => force || !adm.loaded[w]);
@@ -2090,7 +2104,7 @@ function admOrders() {
           <select onchange="admOrderStatus('${esc(o.id)}', this.value)" class="${admInput} ${STATUS_CLS[o.status] || ''} font-bold">
             ${ORDER_STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
-          <button onclick="admOrderDelete('${esc(o.id)}')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="admOrderDelete('${esc(o.id)}')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600" title="Видалити" aria-label="Видалити"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
       <ul class="mt-2 space-y-1 text-xs text-gray-600">${o.items.map(i => `<li>• ${esc(i.title)} — ${esc(i.where)}, ${i.nights} ноч., ${i.people} дор.${i.kids ? ' + ' + i.kids + ' діт.' : ''}${i.city ? ', виліт ' + esc(i.city) : ''}${i.depart ? ' ' + fmtDate(i.depart) : ''} — <b>${money(i.sum)}</b></li>`).join('')}</ul>
@@ -2150,8 +2164,8 @@ function admTours() {
         <td class="pr-2"><input type="checkbox" ${t.hot ? 'checked' : ''} onchange="admQuick(${t.id},'hot',this.checked)" class="accent-rose-500 w-4 h-4"></td>
         <td class="pr-2"><input type="checkbox" ${!t.hidden ? 'checked' : ''} onchange="admQuick(${t.id},'hidden',!this.checked)" class="accent-sky-600 w-4 h-4"></td>
         <td class="whitespace-nowrap text-right">
-          <button onclick="admEditTour(${t.id})" class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
-          <button onclick="admDeleteTour(${t.id})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="admEditTour(${t.id})" class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600" title="Редагувати" aria-label="Редагувати"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="admDeleteTour(${t.id})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600" title="Видалити" aria-label="Видалити"><i class="fa-solid fa-trash"></i></button>
         </td></tr>`).join('')}</tbody></table></div>`)}
     <p class="text-[11px] text-gray-400 mt-2">Ціна — за 1 туриста / 10 ночей. «Стара ціна» показується перекресленою і діє, коли гаряча пропозиція завершилась. Сховані тури не видно в каталозі.</p>`;
 }
@@ -2276,7 +2290,7 @@ function admPromos() {
         <span><b class="text-gray-900">${esc(p.code)}</b> <span class="text-gray-500">— ${p.off ? Math.round(p.off * 100) + '%' : money(p.flat)}</span></span>
         <span class="flex items-center gap-2">
           <label class="flex items-center gap-1 text-gray-500"><input type="checkbox" ${p.active ? 'checked' : ''} onchange="admPromoActive('${esc(p.code)}', this.checked)" class="accent-sky-600">активний</label>
-          <button onclick="admDelPromo('${esc(p.code)}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600"><i class="fa-solid fa-trash"></i></button>
+          <button onclick="admDelPromo('${esc(p.code)}')" aria-label="Видалити" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600"><i class="fa-solid fa-trash"></i></button>
         </span></div>`).join('') || '<p class="text-xs text-gray-400">Промокодів немає</p>'}`)}
     ${admCard(`<p class="font-bold text-sm text-gray-900 mb-3">Додати промокод</p>
       <form onsubmit="admAddPromo(event)" class="space-y-2">
@@ -2320,7 +2334,7 @@ function admReviews() {
         <p class="font-bold text-gray-900">${esc(r.name)} <span class="text-amber-500">${r.rate}/10</span> <span class="font-normal text-gray-400">· ${esc(title(r.tour_id))} · ${new Date(r.created_at).toLocaleString('uk-UA')}</span></p>
         <p class="text-gray-600 mt-1">${esc(r.txt)}</p>
       </div>
-      <button onclick="admDelReview(${r.id})" class="w-7 h-7 shrink-0 rounded-lg bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+      <button onclick="admDelReview(${r.id})" class="w-7 h-7 shrink-0 rounded-lg bg-rose-50 text-rose-600" title="Видалити" aria-label="Видалити"><i class="fa-solid fa-trash"></i></button>
     </div>`)).join('')}</div>` : admCard('<p class="text-sm text-gray-400 text-center py-6">Відгуків поки немає</p>');
 }
 async function admDelReview(id) {
@@ -2574,6 +2588,10 @@ document.addEventListener('error', function(e){
     document.addEventListener('visibilitychange', sync); sync();
   }catch(e){}
 })();
+/* Вхід для персоналу: прихований з шапки, відкривається за адресою …/#staff */
+function staffHashCheck() { if (location.hash === '#staff') setTimeout(openStaffLogin, 400); }
+window.addEventListener('hashchange', staffHashCheck);
+window.addEventListener('load', staffHashCheck);
 </script>
 </body>
 </html>
