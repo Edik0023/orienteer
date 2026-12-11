@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orienteer Travel — пошук та бронювання турів</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { sans: ['Manrope', 'system-ui', 'sans-serif'] } } } };
+</script>
+<style>
+  :root { --brand: #0284c7; }
+  html { scroll-behavior: smooth; }
+  body.modal-active { overflow: hidden; }
+  .line-clamp-1 { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+  .modal { opacity:0; pointer-events:none; transition:opacity .25s ease; }
+  .modal.open { opacity:1; pointer-events:auto; }
+  .modal.open .modal-box { transform:translateY(0) scale(1); }
+  .modal-box { transform:translateY(12px) scale(.98); transition:transform .25s ease; }
+  input[type=range] { accent-color: var(--brand); }
+  .skeleton { background:linear-gradient(90deg,#eef2f6 25%,#e2e8f0 37%,#eef2f6 63%); background-size:400% 100%; animation:sk 1.2s ease infinite; }
+  @keyframes sk { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+  .toast-in { animation: tin .3s ease both; }
+  @keyframes tin { from{opacity:0; transform:translateX(30px)} to{opacity:1; transform:none} }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+  /* ---- Темна тема (перевизначення базових утиліт) ---- */
+  html.dark body { background:#0b1220; color:#e2e8f0; }
+  html.dark .bg-white { background-color:#111a2b !important; }
+  html.dark .bg-slate-50, html.dark .bg-gray-50 { background-color:#0f1829 !important; }
+  html.dark .bg-gray-100 { background-color:#1b2740 !important; }
+  html.dark .text-gray-900, html.dark .text-gray-800 { color:#f1f5f9 !important; }
+  html.dark .text-gray-700, html.dark .text-gray-600 { color:#cbd5e1 !important; }
+  html.dark .text-gray-500, html.dark .text-gray-400 { color:#94a3b8 !important; }
+  html.dark .border-gray-100, html.dark .border-gray-200 { border-color:#1e2b45 !important; }
+  html.dark .bg-sky-50 { background-color:#0c2537 !important; }
+  html.dark .bg-rose-50 { background-color:#2b1620 !important; }
+  html.dark .bg-amber-50 { background-color:#2a2213 !important; }
+  html.dark .bg-emerald-50 { background-color:#0f2a22 !important; }
+  html.dark .shadow-sm, html.dark .shadow, html.dark .shadow-xl { box-shadow:0 1px 3px rgba(0,0,0,.6) !important; }
+
+/* ============================================================
+   ВЕСНЯНА ТЕМА «Тепле море · липовий цвіт · пелюстки»
+   Лише оформлення — логіка сайту не змінюється.
+   ============================================================ */
+:root{
+  --sea:#2b9a9c; --sea-dark:#1b7479; --sea-deep:#154c53; --sea-mist:#e6f4f1; --sea-foam:#cfe9e4;
+  --honey:#e9b84e; --honey-soft:#fbefcf;
+  --petal:#f4b9c4; --petal-soft:#fdeaee; --petal-deep:#dc7d95;
+  --linden:#c9d8a0; --linden-deep:#7d9a4f;
+  --cream:#fdf8ee; --paper:#fffdf8; --line:#eee2c9; --line-2:#e5d6b6;
+  --ink:#1f3d3f; --ink-2:#3d5a58; --ink-3:#5f7873; --ink-4:#8aa09a;
+  --brand:#1b7479;
+}
+html:not(.dark) body{
+  background:
+    radial-gradient(900px 500px at 92% -80px, rgba(244,185,196,.38), transparent 70%),
+    radial-gradient(800px 520px at -8% 260px, rgba(233,184,78,.20), transparent 70%),
+    radial-gradient(900px 600px at 50% 120%, rgba(43,154,156,.12), transparent 70%),
+    var(--cream);
+  background-attachment:fixed;
+  color:var(--ink-2);
+}
+html:not(.dark) h1, html:not(.dark) h2{ font-family:'Cormorant Garamond','Times New Roman',serif; letter-spacing:-.01em; }
+html:not(.dark) h2.text-xl{ font-size:1.9rem; line-height:1.1; font-weight:700; color:var(--ink); }
+html:not(.dark) h2.text-lg{ font-size:1.6rem; line-height:1.1; font-weight:700; }
+html:not(.dark) h1{ font-weight:700; }
+html:not(.dark) h2.text-xl::after{
+  content:""; display:block; width:54px; height:3px; margin-top:8px; border-radius:3px;
+  background:linear-gradient(90deg,var(--honey),var(--petal));
+}
+
+/* --- перевизначення кольорів Tailwind (лише світла тема) --- */
+html:not(.dark) .bg-sky-600{ background-color:var(--sea); }
+html:not(.dark) .hover\:bg-sky-700:hover, html:not(.dark) .bg-sky-700{ background-color:var(--sea-dark); }
+html:not(.dark) .bg-sky-50{ background-color:var(--sea-mist); }
+html:not(.dark) .hover\:bg-sky-100:hover, html:not(.dark) .bg-sky-100{ background-color:var(--sea-foam); }
+html:not(.dark) .text-sky-600, html:not(.dark) .text-sky-700{ color:var(--sea-dark); }
+html:not(.dark) .hover\:text-sky-600:hover{ color:var(--sea-dark); }
+html:not(.dark) .text-sky-500{ color:var(--sea); }
+html:not(.dark) .text-sky-200, html:not(.dark) .text-sky-100{ color:#fff3d6; }
+html:not(.dark) .border-sky-500, html:not(.dark) .border-sky-600{ border-color:var(--sea); }
+html:not(.dark) .focus\:border-sky-500:focus{ border-color:var(--sea); box-shadow:0 0 0 4px rgba(43,154,156,.15); }
+html:not(.dark) .accent-sky-600{ accent-color:var(--sea); }
+html:not(.dark) .bg-sky-600.rounded-2xl{ background:linear-gradient(120deg,var(--sea-dark),var(--sea) 60%,#4fb3a8); }
+
+html:not(.dark) .bg-white{ background-color:var(--paper); }
+html:not(.dark) .bg-gray-50{ background-color:#fbf6e9; }
+html:not(.dark) .bg-gray-100{ background-color:#f4ebd6; }
+html:not(.dark) .bg-gray-200{ background-color:#ecdfc2; }
+html:not(.dark) .bg-slate-50{ background-color:transparent; }
+html:not(.dark) .border-gray-100{ border-color:var(--line); }
+html:not(.dark) .border-gray-200{ border-color:var(--line-2); }
+html:not(.dark) .divide-gray-100 > :not([hidden]) ~ :not([hidden]){ border-color:var(--line); }
+html:not(.dark) .text-gray-900{ color:var(--ink); }
+html:not(.dark) .text-gray-800{ color:#2a4745; }
+html:not(.dark) .text-gray-700{ color:var(--ink-2); }
+html:not(.dark) .text-gray-600{ color:#4a6662; }
+html:not(.dark) .text-gray-500{ color:var(--ink-3); }
+html:not(.dark) .text-gray-400{ color:var(--ink-4); }
+html:not(.dark) .text-gray-300{ color:#c8d4cb; }
+html:not(.dark) .bg-gray-900{ background-color:var(--sea-deep); }
+html:not(.dark) .hover\:bg-black:hover{ background-color:#0f3a40; }
+html:not(.dark) .bg-gray-800{ background-color:#1b5d65; }
+html:not(.dark) .bg-gray-700, html:not(.dark) .hover\:bg-gray-700:hover{ background-color:#237078; }
+html:not(.dark) .border-gray-700, html:not(.dark) .border-gray-800{ border-color:rgba(255,255,255,.14); }
+html:not(.dark) .bg-rose-50{ background-color:var(--petal-soft); }
+html:not(.dark) .text-rose-500, html:not(.dark) .text-rose-600, html:not(.dark) .hover\:text-rose-500:hover{ color:#d1577a; }
+html:not(.dark) .bg-rose-500{ background-color:#e0698b; }
+html:not(.dark) .bg-amber-400{ background-color:var(--honey); }
+html:not(.dark) .bg-amber-50{ background-color:var(--honey-soft); }
+html:not(.dark) .bg-emerald-50{ background-color:#eaf3d9; }
+html:not(.dark) .text-emerald-700, html:not(.dark) .text-emerald-600{ color:#5c7d2e; }
+html:not(.dark) .bg-emerald-600{ background-color:var(--linden-deep); }
+html:not(.dark) .hover\:bg-emerald-700:hover{ background-color:#66843a; }
+
+/* --- верхня смужка --- */
+html:not(.dark) body > div.bg-gray-900{ background:linear-gradient(90deg,var(--sea-deep),#1d6a70 55%,#2b8a8c); color:#e9f6f2; }
+html:not(.dark) body > div.bg-gray-900 .text-gray-500{ color:#a9d3cf; }
+html:not(.dark) body > div.bg-gray-900 .text-gray-300{ color:#e9f6f2; }
+
+/* --- шапка --- */
+html:not(.dark) header.sticky{
+  background:rgba(255,253,248,.82); backdrop-filter:saturate(1.4) blur(12px); -webkit-backdrop-filter:saturate(1.4) blur(12px);
+  box-shadow:0 6px 24px -14px rgba(27,116,121,.45); border-bottom:1px solid var(--line);
+}
+html:not(.dark) header nav{ background:transparent; border-color:var(--line); }
+html:not(.dark) header .fa-compass{ color:var(--sea); font-size:1.75rem; filter:drop-shadow(0 3px 5px rgba(43,154,156,.35)); transition:transform .9s cubic-bezier(.3,1.4,.5,1); }
+html:not(.dark) header button:hover .fa-compass{ transform:rotate(180deg); }
+html:not(.dark) header .font-extrabold{ font-family:'Cormorant Garamond',serif; font-size:1.7rem; line-height:1; font-weight:700; letter-spacing:-.01em; }
+html:not(.dark) header .font-extrabold span{ color:var(--sea-dark); font-style:italic; }
+html:not(.dark) .tab-btn{ position:relative; transition:color .2s ease; }
+html:not(.dark) .tab-btn.border-b-2{ border-color:var(--honey); }
+
+/* --- hero --- */
+.hero-veil{
+  background:
+    radial-gradient(520px 320px at 85% 8%, rgba(255,226,160,.55), transparent 70%),
+    linear-gradient(115deg, rgba(14,70,78,.84) 0%, rgba(27,116,121,.62) 48%, rgba(244,185,196,.30) 100%);
+}
+#content-tours > section.relative{ overflow:hidden; padding-bottom:34px; }
+#content-tours > section.relative .max-w-7xl{ padding-top:3.5rem; padding-bottom:2.5rem; }
+#hero-stats{
+  display:inline-block; background:rgba(255,248,230,.18); border:1px solid rgba(255,248,230,.35);
+  padding:5px 14px; border-radius:999px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  color:#fff3d6 !important; letter-spacing:.02em;
+}
+#content-tours > section.relative h1{
+  font-size:clamp(2.6rem,6.2vw,4.6rem); line-height:1.02; text-shadow:0 4px 30px rgba(10,50,56,.35);
+}
+#content-tours > section.relative h1::first-line{ font-style:italic; }
+#content-tours > section.relative > .relative p.text-sm{ text-shadow:0 1px 14px rgba(10,50,56,.4); }
+.hero-wave{ position:absolute; left:0; right:0; bottom:-1px; width:100%; height:46px; z-index:1; pointer-events:none; display:block; }
+.hero-wave path{ fill:var(--cream); }
+.hero-wave .w2{ fill:rgba(253,248,238,.55); }
+#content-tours form.shadow-2xl{
+  background:rgba(255,253,248,.94); border:1px solid rgba(255,255,255,.7);
+  border-radius:26px; box-shadow:0 30px 60px -28px rgba(10,60,66,.65), 0 2px 0 rgba(255,255,255,.6) inset;
+}
+#content-tours form.shadow-2xl button[type=submit]{
+  background:linear-gradient(120deg,var(--sea-dark),var(--sea)); box-shadow:0 10px 22px -10px rgba(27,116,121,.8);
+}
+#content-tours form.shadow-2xl button[type=submit]:hover{ transform:translateY(-1px); filter:brightness(1.05); }
+#content-tours > section.relative .bg-white\/15{ background:rgba(255,248,230,.18); border:1px solid rgba(255,248,230,.3); border-radius:999px; }
+#content-tours > section.relative .bg-white\/15:hover{ background:rgba(255,248,230,.32); }
+
+/* --- форми --- */
+html:not(.dark) input, html:not(.dark) select, html:not(.dark) textarea{ font-family:inherit; }
+html:not(.dark) .rounded-xl.border{ border-radius:14px; }
+html:not(.dark) input[type=range]{ height:6px; }
+
+/* --- перевага-смужка, картки, фільтри --- */
+html:not(.dark) .rounded-2xl{ border-radius:22px; }
+html:not(.dark) .rounded-2xl.shadow-sm, html:not(.dark) .shadow-sm{ box-shadow:0 10px 30px -18px rgba(27,116,121,.35); }
+html:not(.dark) section.-mt-4 > div{ box-shadow:0 18px 40px -22px rgba(27,116,121,.45); }
+html:not(.dark) section.-mt-4 .fa-solid{ color:var(--sea); background:var(--sea-mist); width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex:none; }
+#tours-container > div, #fav-container > div{ transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease; }
+html:not(.dark) #tours-container > div:hover, html:not(.dark) #fav-container > div:hover{
+  transform:translateY(-5px); box-shadow:0 26px 44px -24px rgba(27,116,121,.55);
+}
+#tours-container img, #fav-container img{ transition:transform .7s ease; }
+#tours-container > div:hover img, #fav-container > div:hover img{ transform:scale(1.04); }
+html:not(.dark) .text-amber-400{ color:var(--honey); }
+html:not(.dark) .bg-gray-100.px-1\.5, html:not(.dark) .bg-gray-100.px-1\.5.py-0\.5{ background:var(--sea-mist); color:var(--sea-dark); }
+html:not(.dark) #directions-grid button{ box-shadow:0 14px 26px -16px rgba(21,76,83,.7); }
+html:not(.dark) #directions-grid .from-black\/75{ --tw-gradient-from:rgba(14,60,66,.78); }
+html:not(.dark) #site-reviews > div, html:not(.dark) #faq-list > div{ background:var(--paper); }
+html:not(.dark) section.bg-white.border-y{
+  background:linear-gradient(180deg,rgba(255,253,248,.9),rgba(250,243,225,.9)); border-color:var(--line);
+}
+
+/* --- модальні вікна --- */
+.modal{ backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+html:not(.dark) .bg-black\/60{ background-color:rgba(14,60,66,.55); }
+html:not(.dark) .modal-box{ border:1px solid var(--line); box-shadow:0 40px 80px -30px rgba(10,50,56,.7) !important; }
+
+/* --- підвал з хвилею --- */
+html:not(.dark) footer.bg-gray-900{
+  position:relative; margin-top:64px !important;
+  background:linear-gradient(180deg,#1b6a70 0%,var(--sea-deep) 100%); color:#b8d8d3;
+}
+html:not(.dark) footer.bg-gray-900::before{
+  content:""; position:absolute; left:0; right:0; top:-44px; height:45px; pointer-events:none;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 45' preserveAspectRatio='none'><path d='M0 45 L0 22 C 120 4 240 4 360 22 S 600 40 720 22 S 960 4 1080 22 S 1320 40 1440 22 L1440 45 Z' fill='%231b6a70'/></svg>") center/100% 100% no-repeat;
+}
+html:not(.dark) footer .text-white{ color:#fff8e6; }
+html:not(.dark) footer .fa-compass{ color:#7fd0c8; }
+
+/* --- кнопка «вгору», тости --- */
+html:not(.dark) #to-top{ background:linear-gradient(135deg,var(--sea),var(--sea-dark)); box-shadow:0 14px 26px -12px rgba(27,116,121,.8); }
+
+@media (max-width:480px){ html:not(.dark) header .font-extrabold{ font-size:1.35rem; } html:not(.dark) header .fa-compass{ font-size:1.3rem; } }
+
+/* ===== Фото «Весна біля моря» ===== */
+.spring-strip{ position:relative; }
+.spring-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+@media (min-width:768px){ .spring-grid{ grid-template-columns:1fr 1.15fr 1fr; gap:20px; align-items:start; } .spring-grid > :nth-child(2){ margin-top:34px; } }
+.spring-tile{ position:relative; display:block; overflow:hidden; border-radius:28px; aspect-ratio:4/5; text-align:left;
+  background:linear-gradient(160deg,#cfe9e4,#fbefcf 55%,#f4b9c4); box-shadow:0 26px 44px -26px rgba(21,76,83,.6); }
+.spring-tile img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.spring-tile:hover img{ transform:scale(1.07); }
+.spring-tile::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(14,60,66,.72)); pointer-events:none; }
+.spring-tile .cap{ position:absolute; left:20px; right:20px; bottom:18px; z-index:2; color:#fff8e6; }
+.spring-tile .cap b{ display:block; font-family:'Cormorant Garamond',serif; font-size:1.55rem; line-height:1.05; font-weight:700; }
+.spring-tile .cap small{ display:block; margin-top:6px; font-size:.72rem; font-weight:700; letter-spacing:.03em; color:#ffe7a8; }
+.spring-note{ font-size:.68rem; color:var(--ink-4); margin-top:10px; text-align:right; }
+
+/* ===== Підписка: фото під бірюзовим серпанком ===== */
+html:not(.dark) .bg-sky-600.rounded-2xl{
+  background:
+    linear-gradient(115deg,rgba(21,90,96,.93),rgba(43,154,156,.80) 55%,rgba(244,185,196,.62)),
+    url('https://images.unsplash.com/photo-1709318495033-bddc9e5c9a7c?auto=format&fit=crop&w=1400&q=60') center/cover;
+}
+
+/* ===== Механіки ===== */
+.hero-veil{ --mx:85%; --my:10%; }
+.hero-veil{ background:
+    radial-gradient(560px 360px at var(--mx) var(--my), rgba(255,226,160,.55), transparent 70%),
+    linear-gradient(115deg, rgba(14,70,78,.84) 0%, rgba(27,116,121,.62) 48%, rgba(244,185,196,.30) 100%); }
+.hero-wave .w1, .hero-wave .w2{ animation:waveSway 9s ease-in-out infinite alternate; }
+.hero-wave .w2{ animation-duration:12s; animation-direction:alternate-reverse; }
+@keyframes waveSway{ from{ transform:translateX(-26px) } to{ transform:translateX(26px) } }
+.hero-wave{ overflow:visible; }
+#content-tours > section.relative{ overflow:hidden; }
+.lucky-btn{ background:linear-gradient(120deg,#f2c562,#e9a94a) !important; color:#4a3410 !important; font-weight:800 !important; border-color:transparent !important; box-shadow:0 8px 18px -8px rgba(233,168,74,.9); }
+.lucky-btn:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+.lucky-btn.rolling i{ animation:diceRoll .5s linear infinite; }
+@keyframes diceRoll{ to{ transform:rotate(360deg) } }
+.spring-count{ display:inline-flex; align-items:center; gap:6px; }
+.spring-count i{ color:#ffb8c8; }
+#wind-toggle{ position:fixed; left:18px; bottom:20px; z-index:36; width:44px; height:44px; border-radius:999px; border:1px solid var(--line-2);
+  background:rgba(255,253,248,.92); color:var(--sea-dark); box-shadow:0 12px 24px -12px rgba(21,76,83,.6); transition:transform .25s ease, background .25s ease; }
+#wind-toggle:hover{ transform:translateY(-2px) rotate(-8deg); }
+#wind-toggle.off{ color:var(--ink-4); }
+#wind-toggle.off i::after{ content:""; position:absolute; left:11px; right:11px; top:21px; height:2px; background:currentColor; transform:rotate(-35deg); border-radius:2px; }
+#tours-container > div, #fav-container > div{ animation:bloomIn .55s ease both; }
+#tours-container > div:nth-child(3n+2){ animation-delay:.07s; } #tours-container > div:nth-child(3n){ animation-delay:.14s; }
+.reveal{ opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+.reveal.in{ opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce){ .reveal{ opacity:1; transform:none; } #wind-toggle{ display:none; } }
+
+
+.mood-chip{ display:inline-flex; align-items:center; gap:7px; white-space:nowrap; color:#fff8e6; font-size:.75rem; font-weight:700; padding:7px 14px; border-radius:999px;
+  background:rgba(255,248,230,.14); border:1px solid rgba(255,248,230,.34); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .25s ease, background .25s ease; }
+.mood-chip i{ color:#ffd9e1; font-size:.8rem; }
+.mood-chip:hover{ background:rgba(255,248,230,.3); transform:translateY(-2px); }
+.mood-chip.on{ background:#fff8e6; color:var(--sea-dark); } .mood-chip.on i{ color:var(--petal-deep); }
+
+/* ============================================================
+   НІЧНА ТЕМА «Місячне море»: зірки, місяць, світлячки, падаючі зірки
+   ============================================================ */
+html.dark{
+  --sea:#2fb3ad; --sea-dark:#79e3da; --sea-deep:#06101f; --sea-mist:#0d2a33; --sea-foam:#12404a;
+  --honey:#f3dc9a; --honey-soft:#2a2413; --petal:#9fb4ff; --petal-soft:#171f3d; --petal-deep:#9fb4ff;
+  --paper:#0e182d; --line:#1b2b4a; --line-2:#26395e; --ink:#eef3ff; --ink-2:#c9d6f0; --ink-3:#93a6c9; --ink-4:#6f84ab;
+  --brand:#79e3da;
+}
+html.dark body{
+  background:
+    radial-gradient(900px 520px at 88% -100px, rgba(120,150,255,.16), transparent 70%),
+    radial-gradient(800px 560px at -10% 420px, rgba(47,179,173,.10), transparent 70%),
+    #060d1c;
+}
+html.dark main, html.dark footer{ position:relative; z-index:1; }
+html.dark h1, html.dark h2{ font-family:'Cormorant Garamond','Times New Roman',serif; letter-spacing:-.01em; }
+html.dark h2.text-xl{ font-size:1.9rem; line-height:1.1; font-weight:700; color:#f5f1de !important; }
+html.dark h2.text-lg{ font-size:1.6rem; line-height:1.1; font-weight:700; }
+html.dark h2.text-xl::after{ content:""; display:block; width:54px; height:3px; margin-top:8px; border-radius:3px; background:linear-gradient(90deg,#f3dc9a,#9fb4ff); }
+html.dark .rounded-2xl{ border-radius:22px; }
+html.dark .rounded-xl.border{ border-radius:14px; }
+
+/* кольори Tailwind у темній темі */
+html.dark .bg-sky-600{ background-color:#1b8c93; }
+html.dark .hover\:bg-sky-700:hover, html.dark .bg-sky-700{ background-color:#14727a; }
+html.dark .text-sky-600, html.dark .text-sky-700, html.dark .text-sky-500{ color:#79e3da; }
+html.dark .hover\:text-sky-600:hover{ color:#79e3da; }
+html.dark .border-sky-500, html.dark .border-sky-600{ border-color:#2fb3ad; }
+html.dark .focus\:border-sky-500:focus{ border-color:#2fb3ad; box-shadow:0 0 0 4px rgba(47,179,173,.2); }
+html.dark .accent-sky-600{ accent-color:#2fb3ad; }
+html.dark .text-sky-200, html.dark .text-sky-100{ color:#d9e3ff; }
+html.dark .text-amber-400{ color:#f3dc9a; }
+html.dark .bg-gray-900, html.dark .hover\:bg-black:hover{ background-color:#0a1a30; }
+html.dark .bg-amber-400{ background-color:#f3dc9a; }
+html.dark .bg-rose-500{ background-color:#7d8cf0; }
+html.dark .text-rose-500, html.dark .text-rose-600{ color:#aebcff; }
+
+/* верхня смужка, шапка */
+html.dark body > div.bg-gray-900{ background:linear-gradient(90deg,#03070f,#0a1a33 60%,#0d2a3a); color:#cfe0ff; }
+html.dark header.sticky{
+  background:rgba(8,15,32,.78) !important; backdrop-filter:saturate(1.3) blur(12px); -webkit-backdrop-filter:saturate(1.3) blur(12px);
+  border-bottom:1px solid #1b2b4a; box-shadow:0 10px 30px -16px rgba(0,0,0,.8) !important;
+}
+html.dark header nav{ background:transparent !important; border-color:#1b2b4a !important; }
+html.dark header .fa-compass{ color:#8fe3dc; font-size:1.75rem; filter:drop-shadow(0 0 8px rgba(121,227,218,.55)); transition:transform .9s cubic-bezier(.3,1.4,.5,1); }
+html.dark header button:hover .fa-compass{ transform:rotate(180deg); }
+html.dark header .font-extrabold{ font-family:'Cormorant Garamond',serif; font-size:1.7rem; line-height:1; font-weight:700; letter-spacing:-.01em; }
+html.dark header .font-extrabold span{ color:#8fe3dc; font-style:italic; }
+html.dark .tab-btn.border-b-2{ border-color:#f3dc9a; }
+@media (max-width:480px){ html.dark header .font-extrabold{ font-size:1.35rem; } html.dark header .fa-compass{ font-size:1.3rem; } }
+
+/* герой: ніч над морем */
+html.dark #content-tours > section.relative > .bg-cover{ opacity:.38; filter:saturate(.6) brightness(.75); }
+html.dark .hero-veil{
+  background:
+    radial-gradient(560px 360px at var(--mx) var(--my), rgba(170,195,255,.20), transparent 70%),
+    linear-gradient(180deg, rgba(4,9,26,.38), rgba(9,26,52,.22) 55%, rgba(6,40,52,.42));
+}
+html.dark #hero-stats{ background:rgba(160,185,255,.12); border-color:rgba(160,185,255,.3); color:#f3e9bf !important; }
+html.dark #content-tours > section.relative h1{ text-shadow:0 0 38px rgba(150,180,255,.35), 0 4px 30px rgba(0,0,0,.5); }
+html.dark .hero-wave path{ fill:#060d1c; } html.dark .hero-wave .w2{ fill:rgba(6,13,28,.6); }
+html.dark #content-tours form.shadow-2xl{ background:rgba(10,18,36,.86) !important; border:1px solid rgba(140,170,255,.2); box-shadow:0 30px 60px -28px rgba(0,0,0,.9), 0 0 40px -10px rgba(95,140,255,.18) !important; }
+html.dark #content-tours form.shadow-2xl button[type=submit]{ background:linear-gradient(120deg,#14727a,#1fa6a3); box-shadow:0 10px 24px -10px rgba(47,179,173,.7); }
+html.dark #content-tours > section.relative .bg-white\/15{ background:rgba(160,185,255,.12); border:1px solid rgba(160,185,255,.28); border-radius:999px; }
+html.dark .mood-chip{ background:rgba(160,185,255,.12); border-color:rgba(160,185,255,.3); color:#eaf0ff; }
+html.dark .mood-chip i{ color:#f3dc9a; } html.dark .mood-chip.on{ background:#f3e9bf; color:#0b1a30; } html.dark .mood-chip.on i{ color:#6b7bd8; }
+html.dark .lucky-btn{ background:linear-gradient(120deg,#f6e3a6,#e8c76a) !important; color:#2e2509 !important; box-shadow:0 0 24px -4px rgba(243,220,154,.55); }
+html.dark .spring-count{ color:#cfe0ff; } html.dark .spring-count i{ color:#f3dc9a; }
+
+/* Місяць у герої */
+.hero-moon{ display:none; }
+html.dark .hero-moon{
+  display:block; position:absolute; z-index:1; right:9%; top:30px; width:112px; height:112px; border-radius:50%; pointer-events:none;
+  background:
+    radial-gradient(circle at 30% 34%, rgba(190,175,120,.55) 0 7px, transparent 8px),
+    radial-gradient(circle at 62% 28%, rgba(190,175,120,.45) 0 10px, transparent 11px),
+    radial-gradient(circle at 54% 66%, rgba(190,175,120,.5) 0 13px, transparent 14px),
+    radial-gradient(circle at 24% 70%, rgba(190,175,120,.4) 0 6px, transparent 7px),
+    radial-gradient(circle at 36% 32%, #fffbea, #f3e6b4 55%, #dccb90);
+  box-shadow:0 0 36px 6px rgba(255,243,196,.55), 0 0 120px 30px rgba(160,190,255,.28), 0 0 260px 80px rgba(120,150,255,.14);
+  animation:moonFloat 9s ease-in-out infinite alternate;
+}
+@keyframes moonFloat{ from{ transform:translateY(0) } to{ transform:translateY(10px) } }
+@media (max-width:640px){ html.dark .hero-moon{ width:64px; height:64px; right:16px; top:16px; } }
+
+/* блоки, картки, фільтри */
+html.dark .shadow-sm, html.dark .shadow{ box-shadow:0 12px 34px -20px rgba(0,0,0,.9) !important; }
+html.dark section.-mt-4 > div{ box-shadow:0 20px 44px -22px rgba(0,0,0,.95) !important; }
+html.dark section.-mt-4 .fa-solid{ color:#79e3da; background:#0d2a33; width:42px; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.05rem; flex:none; }
+html.dark #tours-container > div:hover, html.dark #fav-container > div:hover{ transform:translateY(-5px); box-shadow:0 26px 48px -22px rgba(47,179,173,.45), 0 0 0 1px rgba(121,227,218,.22) !important; }
+html.dark .bg-gray-100.px-1\.5{ background:#10303a; color:#8fe3dc; }
+html.dark section.bg-white.border-y{ background:linear-gradient(180deg,rgba(10,20,40,.9),rgba(8,16,32,.9)) !important; border-color:#1b2b4a; }
+html.dark .spring-tile{ background:linear-gradient(160deg,#0d2a33,#17224a 60%,#2a2557); box-shadow:0 26px 44px -26px rgba(0,0,0,.95); }
+html.dark .spring-tile img{ filter:saturate(.8) brightness(.72) contrast(1.05); }
+html.dark .spring-tile .cap{ color:#f5f1de; } html.dark .spring-tile .cap small{ color:#f3dc9a; }
+html.dark .spring-note{ color:#6f84ab; }
+html.dark .bg-sky-600.rounded-2xl{
+  background:linear-gradient(115deg,rgba(6,16,36,.93),rgba(16,64,78,.86) 60%,rgba(60,62,130,.7)), url('https://images.unsplash.com/photo-1709318495033-bddc9e5c9a7c?auto=format&fit=crop&w=1400&q=60') center/cover;
+}
+html.dark .modal-box{ border:1px solid #1b2b4a; box-shadow:0 40px 90px -30px rgba(0,0,0,.95) !important; }
+html.dark .bg-black\/60{ background-color:rgba(2,6,16,.72); }
+
+/* підвал: нічне море */
+html.dark footer.bg-gray-900{ position:relative; margin-top:64px !important; background:linear-gradient(180deg,#0a1830 0%,#040810 100%); color:#8fa3c9; }
+html.dark footer.bg-gray-900::before{
+  content:""; position:absolute; left:0; right:0; top:-44px; height:45px; pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 45' preserveAspectRatio='none'><path d='M0 45 L0 22 C 120 4 240 4 360 22 S 600 40 720 22 S 960 4 1080 22 S 1320 40 1440 22 L1440 45 Z' fill='%230a1830'/></svg>") center/100% 100% no-repeat;
+}
+html.dark footer .text-white{ color:#f5f1de; } html.dark footer .fa-compass{ color:#8fe3dc; }
+html.dark #to-top{ background:linear-gradient(135deg,#1fa6a3,#14727a); box-shadow:0 0 24px -4px rgba(47,179,173,.6); }
+html.dark #wind-toggle{ background:rgba(10,20,40,.92); border-color:#26395e; color:#f3dc9a; box-shadow:0 0 22px -6px rgba(243,220,154,.4); }
+
+/* зоряне небо (канвас під контентом) */
+#night{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; display:none; }
+html.dark #night{ display:block; }
+@media (prefers-reduced-motion: reduce){ #night{ display:none !important; } }
+
+/* --- лепестки --- */
+#petals{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:35; }
+@media (prefers-reduced-motion: reduce){ #petals{ display:none; } }
+
+/* --- м'яка поява блоків --- */
+@keyframes bloomIn{ from{ opacity:0; transform:translateY(14px) } to{ opacity:1; transform:none } }
+.tab-content:not(.hidden) > section, .tab-content:not(.hidden) > div{ animation:bloomIn .6s ease both; }
+html.dark .hero-veil{ background:linear-gradient(115deg,rgba(8,20,36,.88),rgba(15,60,70,.6)); }
+</style>
+</head>
+<body class="bg-slate-50 text-gray-800 font-sans min-h-screen flex flex-col">
+<canvas id="night" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+<button id="wind-toggle" type="button" onclick="toggleWind()" title="Пелюстки: увімк./вимк." aria-label="Пелюстки"><i class="fa-solid fa-wind"></i></button>
+
+<!-- ================= TOP BAR ================= -->
+<div class="bg-gray-900 text-gray-300 text-xs">
+  <div class="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between gap-4">
+    <div class="hidden sm:flex items-center gap-4">
+      <a href="tel:0800300100" class="hover:text-white transition"><i class="fa-solid fa-phone mr-1.5"></i>0 800 300 100</a>
+      <span class="text-gray-500"><i class="fa-regular fa-clock mr-1.5"></i>Щодня 08:00–21:00</span>
+      <span id="spring-count" class="spring-count text-gray-300"><i class="fa-solid fa-seedling"></i><span></span></span>
+    </div>
+    <div class="flex items-center gap-3 ml-auto">
+      <button onclick="openModal('callback-modal')" class="hover:text-white transition"><i class="fa-solid fa-headset mr-1.5"></i>Зворотний дзвінок</button>
+      <button onclick="openStaffLogin()" class="hover:text-white transition" title="Вхід для персоналу"><i class="fa-solid fa-user-shield mr-1.5"></i><span class="hidden md:inline">Для персоналу</span></button>
+      <select id="currency-select" onchange="setCurrency(this.value)" aria-label="Валюта"
+              class="bg-gray-800 border border-gray-700 rounded-lg px-2 py-1 text-xs focus:outline-none">
+        <option value="UAH">₴ UAH</option>
+        <option value="USD">$ USD</option>
+        <option value="EUR">€ EUR</option>
+      </select>
+      <button onclick="toggleTheme()" title="Тема" class="w-7 h-7 rounded-lg bg-gray-800 hover:bg-gray-700 transition">
+        <i id="theme-icon" class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header class="bg-white shadow-sm sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <button onclick="switchTab('tours')" class="flex items-center gap-2 shrink-0">
+      <i class="fa-solid fa-compass text-sky-600 text-2xl"></i>
+      <span class="font-extrabold text-xl tracking-tight text-gray-900">Orienteer <span class="text-sky-600">Travel</span></span>
+    </button>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      <button onclick="switchTab('favorites')" title="Обране" class="relative p-2 text-gray-600 hover:text-rose-500 transition">
+        <i class="fa-solid fa-heart text-lg"></i>
+        <span id="fav-count" class="hidden absolute -top-0.5 -right-0.5 bg-rose-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button onclick="openCompare()" title="Порівняння" class="relative p-2 text-gray-600 hover:text-amber-500 transition">
+        <i class="fa-solid fa-scale-balanced text-lg"></i>
+        <span id="cmp-count" class="hidden absolute -top-0.5 -right-0.5 bg-amber-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button onclick="openModal('cart-modal')" title="Кошик" class="relative p-2 text-gray-600 hover:text-sky-600 transition">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        <span id="cart-count" class="hidden absolute -top-0.5 -right-0.5 bg-sky-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <div id="auth-container" class="ml-1"></div>
+    </div>
+  </div>
+
+  <nav class="border-t border-gray-100 bg-white">
+    <div class="max-w-7xl mx-auto px-4 flex gap-5 text-sm font-semibold text-gray-600 overflow-x-auto no-scrollbar">
+      <button id="tab-tours" onclick="switchTab('tours')" class="tab-btn py-3 whitespace-nowrap">Тури</button>
+      <button id="tab-favorites" onclick="switchTab('favorites')" class="tab-btn py-3 whitespace-nowrap">Обране</button>
+      <button id="tab-account" onclick="switchTab('account')" class="tab-btn py-3 whitespace-nowrap">Кабінет</button>
+      <button id="tab-about" onclick="switchTab('about')" class="tab-btn py-3 whitespace-nowrap">Про нас</button>
+      <button id="tab-faq" onclick="switchTab('faq')" class="tab-btn py-3 whitespace-nowrap">Питання</button>
+      <button id="tab-admin" onclick="switchTab('admin')" style="display:none" class="tab-btn py-3 whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1"></i>Адмін</button>
+    </div>
+  </nav>
+</header>
+
+<main class="flex-1 w-full">
+
+<!-- ================= TAB: TOURS ================= -->
+<div id="content-tours" class="tab-content">
+
+  <!-- HERO + SEARCH -->
+  <section class="relative">
+    <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=70')"></div>
+    <div class="absolute inset-0 hero-veil"></div>
+    <div class="hero-moon" aria-hidden="true"></div>
+    <div class="relative max-w-7xl mx-auto px-4 pt-12 pb-8">
+      <p id="hero-stats" class="text-sky-200 text-sm font-semibold mb-2">20 готелів у 6 країнах</p>
+      <h1 class="text-white text-3xl md:text-5xl font-extrabold leading-tight max-w-2xl">Знайдіть свій тур за&nbsp;хвилину</h1>
+      <p class="text-sky-100 text-sm md:text-base mt-3 max-w-xl">Порівнюйте готелі, дивіться реальні відгуки та бронюйте онлайн з передоплатою від 20%.</p>
+
+      <form onsubmit="handleSearch(event)" class="mt-6 bg-white rounded-2xl shadow-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Країна</label>
+          <div class="relative">
+            <i class="fa-solid fa-earth-europe absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <select id="s-country" onchange="fillResorts()" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Курорт</label>
+          <div class="relative">
+            <i class="fa-solid fa-umbrella-beach absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <select id="s-resort" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500"></select>
+          </div>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Виліт з</label>
+          <select id="s-city" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+           <option>Варшава</option><option>Кишинів</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Дата вильоту</label>
+          <input id="s-date" type="date" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Ночей</label>
+          <select id="s-nights" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+            <option value="7">7</option><option value="10" selected>10</option><option value="14">14</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Дорослі</label>
+          <input id="s-adults" type="number" min="1" max="6" value="1" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Діти (до 12)</label>
+          <input id="s-kids" type="number" min="0" max="4" value="0" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+        </div>
+        <div class="md:col-span-4">
+          <label class="block text-[11px] font-bold text-gray-500 mb-1">Пошук за назвою готелю</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input id="s-query" type="text" placeholder="Напр. Rixos" class="w-full pl-8 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+        <div class="md:col-span-2 flex items-end">
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">
+            <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Знайти
+          </button>
+        </div>
+      </form>
+
+      <div class="flex gap-2 mt-4 overflow-x-auto no-scrollbar">
+        <span class="text-sky-200 text-xs py-1.5">Популярне:</span>
+        <button onclick="quickPick('turkey')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Турція</button>
+        <button onclick="quickPick('egypt')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Єгипет</button>
+        <button onclick="quickPick('uae')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition">ОАЕ</button>
+        <button onclick="quickPick('greece')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Греція</button>
+        <button onclick="quickPick('maldives')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap transition">Мальдіви</button>
+        <button onclick="luckyTour(this)" id="lucky-btn" class="lucky-btn text-xs px-3.5 py-1.5 rounded-lg whitespace-nowrap transition"><i class="fa-solid fa-dice mr-1.5"></i><span>Мені пощастить</span></button>
+      </div>
+      <div class="flex gap-2 mt-3 overflow-x-auto no-scrollbar" id="mood-row">
+        <span class="text-sky-200 text-xs py-1.5 whitespace-nowrap">Мій настрій:</span>
+        <button onclick="moodPick('romance',this)" class="mood-chip"><i class="fa-solid fa-heart"></i>Романтика</button>
+        <button onclick="moodPick('spa',this)" class="mood-chip"><i class="fa-solid fa-spa"></i>Тиша та СПА</button>
+        <button onclick="moodPick('family',this)" class="mood-chip"><i class="fa-solid fa-children"></i>З дітьми</button>
+        <button onclick="moodPick('active',this)" class="mood-chip"><i class="fa-solid fa-water"></i>Активно</button>
+        <button onclick="moodPick('budget',this)" class="mood-chip"><i class="fa-solid fa-piggy-bank"></i>Вигідно</button>
+      </div>
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path class="w2" d="M0 30 C 180 6 320 6 520 28 S 900 48 1100 26 S 1340 8 1440 24 L1440 46 L0 46 Z"/><path class="w1" d="M0 38 C 200 18 360 18 560 36 S 940 50 1140 34 S 1360 20 1440 32 L1440 46 L0 46 Z"/></svg>
+  </section>
+
+  <!-- ADVANTAGES STRIP -->
+  <section class="max-w-7xl mx-auto px-4 -mt-4 relative z-10">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-gray-100">
+      <div class="p-4 flex items-center gap-3"><i class="fa-solid fa-shield-halved text-sky-600 text-xl"></i><div><p class="text-xs font-bold text-gray-800">Гарантія ціни</p><p class="text-[11px] text-gray-500">Знайдете дешевше — знизимо</p></div></div>
+      <div class="p-4 flex items-center gap-3"><i class="fa-solid fa-credit-card text-sky-600 text-xl"></i><div><p class="text-xs font-bold text-gray-800">Оплата частинами</p><p class="text-[11px] text-gray-500">Передоплата від 20%</p></div></div>
+      <div class="p-4 flex items-center gap-3"><i class="fa-solid fa-user-tie text-sky-600 text-xl"></i><div><p class="text-xs font-bold text-gray-800">Менеджер 24/7</p><p class="text-[11px] text-gray-500">Супровід під час поїздки</p></div></div>
+      <div class="p-4 flex items-center gap-3"><i class="fa-solid fa-rotate-left text-sky-600 text-xl"></i><div><p class="text-xs font-bold text-gray-800">Безкоштовне скасування</p><p class="text-[11px] text-gray-500">За 14 днів до вильоту</p></div></div>
+    </div>
+  </section>
+
+  <!-- SPRING BY THE SEA -->
+  <section class="spring-strip max-w-7xl mx-auto px-4 pt-14 reveal">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Весна біля моря</h2>
+        <p class="text-sm text-gray-500 mt-3 max-w-md">Коли цвіте липа, а вітер пахне сіллю та теплом — саме час обирати відпустку.</p>
+      </div>
+      <button onclick="document.getElementById('hot').scrollIntoView({behavior:'smooth'})" class="text-xs font-bold text-sky-600 hover:underline">До всіх турів <i class="fa-solid fa-arrow-right ml-1"></i></button>
+    </div>
+    <div class="spring-grid">
+      <div class="spring-tile">
+        <img loading="lazy" onerror="this.style.display='none'" alt="Весняне цвітіння біля моря" src="https://images.unsplash.com/photo-1709318495033-bddc9e5c9a7c?auto=format&fit=crop&w=900&q=70">
+        <div class="cap"><b>Цвітіння біля моря</b><small>БЕРЕЗЕНЬ — ТРАВЕНЬ</small></div>
+      </div>
+      <button type="button" onclick="quickPick('greece')" class="spring-tile">
+        <img loading="lazy" onerror="this.style.display='none'" alt="Іонічне море, Греція" src="https://images.unsplash.com/photo-1587974136998-4fcc253b6183?auto=format&fit=crop&w=1000&q=70">
+        <div class="cap"><b>Іонічне море</b><small>ТУРИ ДО ГРЕЦІЇ <i class="fa-solid fa-arrow-right ml-1"></i></small></div>
+      </button>
+      <div class="spring-tile">
+        <img loading="lazy" onerror="this.style.display='none'" alt="Берег, квіти і вода" src="https://images.unsplash.com/photo-1748624188404-f4d07e94046e?auto=format&fit=crop&w=900&q=70">
+        <div class="cap"><b>Берег, квіти і вода</b><small>ТЕПЛИЙ ВІТЕР З МОРЯ</small></div>
+      </div>
+    </div>
+    <p class="spring-note">Фото: Unsplash</p>
+  </section>
+
+  <!-- DIRECTIONS -->
+  <section class="max-w-7xl mx-auto px-4 pt-10">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">Напрямки</h2>
+    <div id="directions-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="hot" class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+    <!-- FILTERS -->
+    <aside class="lg:col-span-1">
+      <div class="lg:sticky lg:top-28 bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <div class="flex items-center justify-between p-4 border-b border-gray-100">
+          <h3 class="font-bold text-sm text-gray-900"><i class="fa-solid fa-sliders mr-2 text-sky-600"></i>Фільтри</h3>
+          <button onclick="resetFilters()" class="text-xs text-sky-600 hover:underline">Скинути</button>
+        </div>
+        <button onclick="document.getElementById('filters-body').classList.toggle('hidden')"
+                class="lg:hidden w-full text-left px-4 py-2 text-xs font-semibold text-gray-600">Показати / сховати фільтри</button>
+
+        <div id="filters-body" class="p-4 space-y-5 max-h-[70vh] overflow-y-auto">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-gray-700">Ціна до</label>
+              <span id="price-label" class="text-xs font-bold text-sky-600"></span>
+            </div>
+            <input id="f-price" type="range" min="15000" max="130000" step="1000" value="130000" oninput="onPriceInput()" class="w-full">
+            <div class="flex justify-between text-[10px] text-gray-400 mt-1"><span>15 000 ₴</span><span>130 000 ₴</span></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-gray-700 mb-2">Зірковість</p>
+            <div id="f-stars" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-gray-700 mb-2">Харчування</p>
+            <div id="f-meal" class="space-y-1.5"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-gray-700 mb-2">Лінія пляжу</p>
+            <select id="f-line" onchange="applyFilters()" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-sky-500">
+              <option value="0">Будь-яка</option><option value="1">1-а лінія</option><option value="2">1–2 лінія</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-gray-700">Рейтинг від</label>
+              <span id="rating-label" class="text-xs font-bold text-amber-500">0</span>
+            </div>
+            <input id="f-rating" type="range" min="0" max="10" step="0.5" value="0" oninput="onRatingInput()" class="w-full">
+          </div>
+
+          <div>
+            <p class="text-xs font-bold text-gray-700 mb-2">Зручності</p>
+            <div id="f-amen" class="space-y-1.5"></div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+            <input id="f-hot" type="checkbox" onchange="applyFilters()" class="accent-sky-600 w-4 h-4"> Лише гарячі пропозиції
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <div class="lg:col-span-3 space-y-4">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-3 flex flex-wrap items-center gap-3 justify-between">
+        <p class="text-sm text-gray-600"><span id="results-count" class="font-bold text-gray-900">0</span> турів знайдено</p>
+        <div class="flex items-center gap-2">
+          <select id="sort-select" onchange="applyFilters()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-sky-500">
+            <option value="popular">Спочатку популярні</option>
+            <option value="price-asc">Дешевші спершу</option>
+            <option value="price-desc">Дорожчі спершу</option>
+            <option value="rating">За рейтингом</option>
+            <option value="discount">За знижкою</option>
+          </select>
+          <div class="flex bg-gray-100 rounded-xl p-0.5">
+            <button onclick="setView('grid')" id="view-grid" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-grip"></i></button>
+            <button onclick="setView('list')" id="view-list" class="px-2.5 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-list"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div id="active-chips" class="flex flex-wrap gap-2"></div>
+      <div id="tours-container" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      <div id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+        <i class="fa-solid fa-plane-slash text-3xl text-gray-300"></i>
+        <p class="mt-3 font-bold text-gray-700">Під ці умови турів немає</p>
+        <p class="text-xs text-gray-500 mt-1">Спробуйте підняти бюджет або прибрати частину фільтрів.</p>
+        <button onclick="resetFilters()" class="mt-4 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Скинути фільтри</button>
+      </div>
+      <div class="text-center">
+        <button id="load-more" onclick="loadMore()" class="hidden bg-white border border-gray-200 hover:border-sky-500 text-gray-700 font-bold px-6 py-2.5 rounded-xl text-sm transition">
+          Показати ще
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="bg-white border-y border-gray-100 py-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Відгуки мандрівників</h2>
+      <div id="site-reviews" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="max-w-7xl mx-auto px-4 py-10">
+    <div class="bg-sky-600 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-5 justify-between">
+      <div>
+        <h3 class="text-white text-lg font-bold">Гарячі тури — раніше за всіх</h3>
+        <p class="text-sky-100 text-sm mt-1">Один лист на тиждень зі знижками до 40%. Без спаму.</p>
+      </div>
+      <form onsubmit="subscribe(event)" class="flex gap-2 w-full md:w-auto">
+        <input id="sub-email" type="email" required placeholder="your@email.com" class="flex-1 md:w-64 px-4 py-2.5 rounded-xl text-sm focus:outline-none">
+        <button class="bg-gray-900 hover:bg-black text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">Підписатись</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- ================= TAB: ADMIN ================= -->
+<div id="content-admin" class="tab-content hidden max-w-7xl mx-auto px-4 py-8">
+  <div id="admin-body"></div>
+</div>
+
+<!-- ================= TAB: FAVORITES ================= -->
+<div id="content-favorites" class="tab-content hidden max-w-7xl mx-auto px-4 py-8">
+  <h2 class="text-xl font-bold text-gray-900 mb-4">Обрані тури</h2>
+  <div id="fav-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  <div id="fav-empty" class="hidden bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+    <i class="fa-regular fa-heart text-3xl text-gray-300"></i>
+    <p class="mt-3 font-bold text-gray-700">Тут поки порожньо</p>
+    <p class="text-xs text-gray-500 mt-1">Натисніть сердечко на картці туру, щоб зберегти його.</p>
+    <button onclick="switchTab('tours')" class="mt-4 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl">До каталогу</button>
+  </div>
+</div>
+
+<!-- ================= TAB: ACCOUNT ================= -->
+<div id="content-account" class="tab-content hidden max-w-7xl mx-auto px-4 py-8">
+  <div id="account-body"></div>
+</div>
+
+<!-- ================= TAB: ABOUT ================= -->
+<div id="content-about" class="tab-content hidden max-w-7xl mx-auto px-4 py-8 space-y-6">
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+    <h2 class="text-xl font-bold text-gray-900">Про компанію Orienteer Travel</h2>
+    <p class="text-gray-600 text-sm leading-relaxed mt-3 max-w-3xl">
+      Ми працюємо з 2014 року і за цей час відправили у подорож понад 48 000 туристів. Підбираємо готель під ваш бюджет,
+      перевіряємо кожен об'єкт особисто та залишаємось на зв'язку протягом усієї поїздки — від трансферу в аеропорт до повернення додому.
+    </p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">48 000+</p><p class="text-xs text-gray-500 mt-1">туристів</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">12</p><p class="text-xs text-gray-500 mt-1">країн</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">1 200+</p><p class="text-xs text-gray-500 mt-1">готелів у базі</p></div>
+      <div class="bg-gray-50 rounded-xl p-4"><p class="text-2xl font-extrabold text-sky-600">9.4</p><p class="text-xs text-gray-500 mt-1">середня оцінка сервісу</p></div>
+    </div>
+  </div>
+  <div class="grid md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-map-location-dot text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Офіс у Києві</h3><p class="text-xs text-gray-500 mt-1">вул. Хрещатик, 22, офіс 305</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-envelope text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Пошта</h3><p class="text-xs text-gray-500 mt-1">hello@orienteer.travel</p></div>
+    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><i class="fa-solid fa-file-contract text-sky-600 text-xl"></i><h3 class="font-bold text-sm mt-3 text-gray-900">Ліцензія</h3><p class="text-xs text-gray-500 mt-1">Турагент, договір-оферта на сайті</p></div>
+  </div>
+</div>
+
+<!-- ================= TAB: FAQ ================= -->
+<div id="content-faq" class="tab-content hidden max-w-3xl mx-auto px-4 py-8">
+  <h2 class="text-xl font-bold text-gray-900 mb-4">Часті питання</h2>
+  <div id="faq-list" class="space-y-2"></div>
+</div>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-gray-900 text-gray-400 mt-8">
+  <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+    <div class="col-span-2 md:col-span-1">
+      <div class="flex items-center gap-2 text-white"><i class="fa-solid fa-compass text-sky-500 text-xl"></i><span class="font-extrabold">Orienteer Travel</span></div>
+      <p class="text-xs mt-3 leading-relaxed">Туроператор повного циклу. Підбір, бронювання та супровід турів онлайн.</p>
+      <div class="flex gap-3 mt-4 text-lg">
+        <a href="#" class="hover:text-white transition" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#" class="hover:text-white transition" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="hover:text-white transition" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a>
+      </div>
+    </div>
+    <div>
+      <p class="text-white font-bold text-xs mb-3">Напрямки</p>
+      <ul class="space-y-2 text-xs">
+        <li><button onclick="quickPick('turkey')" class="hover:text-white transition">Турція</button></li>
+        <li><button onclick="quickPick('egypt')" class="hover:text-white transition">Єгипет</button></li>
+        <li><button onclick="quickPick('uae')" class="hover:text-white transition">ОАЕ</button></li>
+        <li><button onclick="quickPick('greece')" class="hover:text-white transition">Греція</button></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold text-xs mb-3">Клієнтам</p>
+      <ul class="space-y-2 text-xs">
+        <li><button onclick="switchTab('faq')" class="hover:text-white transition">Питання та відповіді</button></li>
+        <li><button onclick="switchTab('account')" class="hover:text-white transition">Мої бронювання</button></li>
+        <li><button onclick="openModal('callback-modal')" class="hover:text-white transition">Зворотний дзвінок</button></li>
+        <li><button onclick="switchTab('about')" class="hover:text-white transition">Про нас</button></li>
+      </ul>
+    </div>
+    <div>
+      <p class="text-white font-bold text-xs mb-3">Контакти</p>
+      <ul class="space-y-2 text-xs">
+        <li><a href="tel:0800300100" class="hover:text-white transition">0 800 300 100</a></li>
+        <li>hello@orienteer.travel</li>
+        <li>Київ, вул. Хрещатик, 22</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-gray-800 py-4 text-center text-xs">© 2026 Orienteer Travel. Усі права захищені.</div>
+</footer>
+
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})" id="to-top"
+        class="hidden fixed bottom-5 right-5 z-30 w-11 h-11 rounded-full bg-sky-600 hover:bg-sky-700 text-white shadow-lg transition">
+  <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<div id="toast-wrap" class="fixed top-4 right-4 z-[60] space-y-2 w-72"></div>
+
+<!-- ================= MODAL: TOUR ================= -->
+<div id="tour-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-start md:items-center justify-center p-3 overflow-y-auto" onclick="backdropClose(event,'tour-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-4xl w-full my-6 shadow-2xl relative">
+    <button onclick="closeModal('tour-modal')" class="absolute top-3 right-3 z-10 w-9 h-9 bg-white/90 hover:bg-white rounded-full text-gray-700 shadow"><i class="fa-solid fa-xmark"></i></button>
+    <div class="grid md:grid-cols-2 gap-0">
+      <div class="p-4">
+        <img id="gal-main" src="" alt="Фото готелю" class="w-full h-56 md:h-64 object-cover rounded-xl">
+        <div id="gal-thumbs" class="flex gap-2 mt-2"></div>
+      </div>
+      <div class="p-4 md:pl-0 space-y-3">
+        <div>
+          <span id="modal-tour-country" class="text-xs text-gray-400 font-medium"></span>
+          <h2 id="modal-tour-title" class="text-lg font-bold text-gray-900"></h2>
+          <div class="flex items-center gap-2 mt-1">
+            <div id="modal-tour-stars" class="flex text-amber-400 text-xs gap-0.5"></div>
+            <span id="modal-tour-rating" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded"></span>
+          </div>
+        </div>
+        <div class="flex gap-1 border-b border-gray-100 text-xs font-bold">
+          <button onclick="setTourTab('desc')" id="tt-desc" class="tour-tab px-3 py-2">Опис</button>
+          <button onclick="setTourTab('amen')" id="tt-amen" class="tour-tab px-3 py-2">Готель</button>
+          <button onclick="setTourTab('rev')" id="tt-rev" class="tour-tab px-3 py-2">Відгуки</button>
+        </div>
+        <div id="tour-tab-body" class="text-xs text-gray-600 leading-relaxed max-h-44 overflow-y-auto pr-1"></div>
+
+        <div class="bg-gray-50 rounded-xl p-3 space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block"><span class="text-[10px] font-bold text-gray-500">Ночей</span>
+              <select id="m-nights" onchange="updateModalPrice()" class="w-full mt-1 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs">
+                <option value="7">7</option><option value="10" selected>10</option><option value="14">14</option>
+              </select></label>
+            <label class="block"><span class="text-[10px] font-bold text-gray-500">Дорослих</span>
+              <input id="m-people" type="number" min="1" max="6" value="1" oninput="updateModalPrice()" class="w-full mt-1 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs"></label>
+            <label class="block"><span class="text-[10px] font-bold text-gray-500">Дітей (−50%)</span>
+              <input id="m-kids" type="number" min="0" max="4" value="0" oninput="updateModalPrice()" class="w-full mt-1 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-xs"></label>
+          </div>
+          <div class="flex items-end justify-between pt-1">
+            <div>
+              <span class="text-[10px] text-gray-400 block">Разом за тур</span>
+              <span id="modal-tour-price" class="text-xl font-black text-sky-600"></span>
+              <span id="modal-tour-old" class="text-xs text-gray-400 line-through ml-1"></span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="addToCartCurrentModal()" class="bg-sky-50 text-sky-600 hover:bg-sky-100 font-bold px-3 py-2 rounded-xl text-xs transition">У кошик</button>
+              <button onclick="bookTourNow()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">Забронювати</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: CART ================= -->
+<div id="staff-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'staff-modal')">
+  <div class="modal-box bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-gray-900"><i class="fa-solid fa-user-shield text-sky-600 mr-2"></i>Вхід для персоналу</h3>
+      <button onclick="closeModal('staff-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="staff-form" onsubmit="handleStaffLogin(event)" class="space-y-3">
+      <input id="staff-email" type="email" required autocomplete="username" placeholder="Робочий email" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <div class="relative">
+        <input id="staff-pass" type="password" required autocomplete="current-password" placeholder="Пароль" class="w-full px-3 py-2 pr-9 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+        <button type="button" onclick="togglePass('staff-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-sm"><i class="fa-regular fa-eye"></i></button>
+      </div>
+      <p id="staff-error" class="hidden text-xs text-rose-600"></p>
+      <button type="submit" class="w-full bg-gray-900 hover:bg-black text-white text-sm font-bold py-2.5 rounded-xl"><i class="fa-solid fa-right-to-bracket mr-1.5"></i>Увійти в адмін-панель</button>
+    </form>
+  </div>
+</div>
+
+<div id="adm-tour-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-start md:items-center justify-center p-3 overflow-y-auto" onclick="backdropClose(event,'adm-tour-modal')">
+  <div class="modal-box bg-white rounded-2xl shadow-xl w-full max-w-2xl p-5 my-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 id="adm-tour-title" class="font-bold text-gray-900">Тур</h3>
+      <button onclick="closeModal('adm-tour-modal')" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="adm-tour-form" onsubmit="admSaveTour(event)" class="grid grid-cols-2 gap-3"></form>
+  </div>
+</div>
+
+<div id="cart-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'cart-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-lg w-full p-5 relative space-y-4 max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal('cart-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="text-lg font-bold text-gray-900">Кошик</h2>
+    <div id="cart-items-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+    <div class="flex gap-2">
+      <input id="promo-input" placeholder="Промокод (SUMMER10)" class="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-sky-500">
+      <button onclick="applyPromo()" class="bg-gray-900 hover:bg-black text-white text-xs font-bold px-4 rounded-xl">Застосувати</button>
+    </div>
+    <div class="space-y-1 pt-3 border-t border-gray-100 text-sm">
+      <div class="flex justify-between text-gray-500 text-xs"><span>Сума</span><span id="cart-sum">0</span></div>
+      <div id="promo-row" class="hidden flex justify-between text-emerald-600 text-xs font-semibold"><span id="promo-name">Знижка</span><span id="cart-discount">0</span></div>
+      <div class="flex justify-between items-center pt-1"><span class="font-semibold text-gray-600">Разом:</span><span id="cart-total" class="text-lg font-black text-sky-600">0</span></div>
+      <p class="text-[11px] text-gray-400">Передоплата сьогодні: <span id="cart-prepay" class="font-bold text-gray-600">0</span></p>
+    </div>
+    <button onclick="startCheckout()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm transition">Оформити замовлення</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: CHECKOUT ================= -->
+<div id="checkout-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'checkout-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-md w-full p-5 relative space-y-4">
+    <button onclick="closeModal('checkout-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="text-lg font-bold text-gray-900">Оформлення</h2>
+    <div class="flex items-center gap-2 text-[11px] font-bold">
+      <span id="step-dot-1" class="px-2 py-1 rounded-lg">1. Контакти</span>
+      <i class="fa-solid fa-chevron-right text-gray-300 text-[9px]"></i>
+      <span id="step-dot-2" class="px-2 py-1 rounded-lg">2. Оплата</span>
+      <i class="fa-solid fa-chevron-right text-gray-300 text-[9px]"></i>
+      <span id="step-dot-3" class="px-2 py-1 rounded-lg">3. Готово</span>
+    </div>
+
+    <form id="co-step-1" onsubmit="checkoutStep2(event)" class="space-y-3">
+      <input id="co-name" required placeholder="Ім'я та прізвище" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="co-phone" type="tel" inputmode="numeric" required maxlength="9" pattern="\d{9}" title="Номер телефону: 9 цифр" placeholder="Телефон" oninput="phoneInput(this)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="co-email" type="email" required placeholder="Email для ваучера" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <textarea id="co-note" rows="2" placeholder="Побажання (номер з видом на море тощо)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500"></textarea>
+      <button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm">Далі</button>
+    </form>
+
+    <form id="co-step-2" onsubmit="checkoutFinish(event)" class="space-y-3 hidden">
+      <div class="space-y-2">
+        <label class="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm cursor-pointer">
+          <input type="radio" name="pay" value="prepay" checked class="accent-sky-600"> Передоплата 20% зараз
+        </label>
+        <label class="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm cursor-pointer">
+          <input type="radio" name="pay" value="full" class="accent-sky-600"> Оплатити повністю (−2%)
+        </label>
+        <label class="flex items-center gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm cursor-pointer">
+          <input type="radio" name="pay" value="office" class="accent-sky-600"> Оплата в офісі
+        </label>
+      </div>
+      <p class="text-xs text-gray-500">До сплати зараз: <span id="co-amount" class="font-bold text-gray-800"></span></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="checkoutBack()" class="w-1/3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl text-sm">Назад</button>
+        <button class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm">Підтвердити</button>
+      </div>
+    </form>
+
+    <div id="co-step-3" class="hidden text-center space-y-2 py-4">
+      <div class="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-check"></i></div>
+      <p class="font-bold text-gray-900">Заявку прийнято</p>
+      <p class="text-xs text-gray-500">Номер замовлення <span id="co-order-id" class="font-bold text-gray-800"></span>. Менеджер зателефонує протягом 15 хвилин.</p>
+      <button onclick="closeModal('checkout-modal'); switchTab('account')" class="mt-2 bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl text-sm">Мої бронювання</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: COMPARE ================= -->
+<div id="compare-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'compare-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-3xl w-full p-5 relative max-h-[90vh] overflow-auto">
+    <button onclick="closeModal('compare-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="text-lg font-bold text-gray-900 mb-4">Порівняння турів</h2>
+    <div id="compare-body" class="overflow-x-auto"></div>
+  </div>
+</div>
+
+<!-- ================= MODAL: AUTH ================= -->
+<div id="auth-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'auth-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-sm w-full p-5 relative space-y-4">
+    <button onclick="closeModal('auth-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex border-b border-gray-100 text-xs font-bold text-center">
+      <button id="tab-login-btn" onclick="switchAuthTab('login')" class="w-1/2 py-2 border-b-2 border-sky-600 text-sky-600">Вхід</button>
+      <button id="tab-register-btn" onclick="switchAuthTab('register')" class="w-1/2 py-2 border-b-2 border-transparent text-gray-400 hover:text-gray-600">Реєстрація</button>
+    </div>
+    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3">
+      <input id="login-email" type="email" required placeholder="Email" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <div class="relative">
+        <input id="login-pass" type="password" required placeholder="Пароль" class="w-full px-3 py-2 pr-9 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+        <button type="button" onclick="togglePass('login-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"><i class="fa-regular fa-eye"></i></button>
+      </div>
+      <p id="login-error" class="hidden text-xs text-rose-600"></p>
+      <button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-sm transition">Увійти</button>
+      <p class="text-[11px] text-gray-400 text-center">Немає акаунта? Зареєструйтесь — це 20 секунд.</p>
+    </form>
+    <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+      <input id="reg-name" required placeholder="Ім'я" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="reg-email" type="email" required placeholder="Email" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="reg-phone" type="tel" inputmode="numeric" required maxlength="9" pattern="\d{9}" title="Номер телефону: 9 цифр" placeholder="Телефон" oninput="phoneInput(this)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="reg-pass" type="password" required minlength="6" placeholder="Пароль (мін. 6 символів)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <p id="reg-error" class="hidden text-xs text-rose-600"></p>
+      <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm transition">Створити акаунт</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: CALLBACK ================= -->
+<div id="callback-modal" class="modal fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3" onclick="backdropClose(event,'callback-modal')">
+  <div class="modal-box bg-white rounded-2xl max-w-sm w-full p-5 relative space-y-3">
+    <button onclick="closeModal('callback-modal')" class="absolute top-3 right-3 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="text-lg font-bold text-gray-900">Замовити дзвінок</h2>
+    <p class="text-xs text-gray-500">Передзвонимо протягом 10 хвилин у робочий час.</p>
+    <form onsubmit="sendCallback(event)" class="space-y-3">
+      <input id="cb-name" required placeholder="Ім'я" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <input id="cb-phone" type="tel" inputmode="numeric" required maxlength="9" pattern="\d{9}" title="Номер телефону: 9 цифр" placeholder="Телефон" oninput="phoneInput(this)" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-sky-500">
+      <button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-sm">Передзвоніть мені</button>
+    </form>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ORIENTEER TRAVEL — логіка сайту (дані в базі Supabase; кошик, обране і тема — у браузері)
+   ========================================================= */
+
+/* ---------- Підключення до бази (Supabase) ----------
+   anon public key: Supabase → Project Settings → API Keys → «anon public».
+   Цей ключ можна тримати на сайті. Ключ service_role сюди НЕ вставляйте. */
+const SUPABASE_URL = 'https://ykxfhfasyeqtngujurna.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_XcMH0kjCkamI2Cim8ZHb1Q_GivlPzZo';
+const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('ВСТАВТЕ'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const DB_OFF_MSG = 'База даних не підключена';
+let currentUser = null; // профіль: { id, email, name, phone, role, blocked }
+
+/* ---------- Довідники ---------- */
+const COUNTRIES = [
+  { id:'turkey',   name:'Турція',   resorts:['Белек','Бодрум','Кемер','Анталія','Сіде'], img:'https://images.unsplash.com/photo-1541432901042-2d8bd64b4a9b?auto=format&fit=crop&w=600&q=70' },
+  { id:'egypt',    name:'Єгипет',   resorts:['Шарм-ель-Шейх','Хургада','Марса-Алам'],    img:'https://images.unsplash.com/photo-1568322445389-f64ac2515020?auto=format&fit=crop&w=600&q=70' },
+  { id:'uae',      name:'ОАЕ',      resorts:['Дубай','Абу-Дабі','Рас-ель-Хайма'],        img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=70' },
+  { id:'greece',   name:'Греція',   resorts:['Крит','Родос','Халкідіки'],                img:'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=70' },
+  { id:'spain',    name:'Іспанія',  resorts:['Коста-Брава','Тенерифе','Майорка'],         img:'https://images.unsplash.com/photo-1509840841025-9088ba78a826?auto=format&fit=crop&w=600&q=70' },
+  { id:'maldives', name:'Мальдіви', resorts:['Мале Атол','Ааду Атол'],                    img:'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=600&q=70' }
+];
+const MEALS = { BB:'Сніданки', HB:'Напівпансіон', AI:'Все включено', UAI:'Ультра все включено' };
+const AMENITIES = { pool:'Басейн', spa:'СПА', kids:'Дитячий клуб', wifi:'Wi-Fi', gym:'Фітнес', aqua:'Аквапарк', pet:'Можна з тваринами', diving:'Дайвінг' };
+const IMG = {
+  a:'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=75',
+  b:'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=75',
+  c:'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=75',
+  d:'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=75',
+  e:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=75',
+  f:'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=800&q=75',
+  g:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=75',
+  h:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=75',
+  i:'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=75'
+};
+
+/* ---------- Каталог турів (price = за 1 туриста / 10 ночей) ---------- */
+const toursData = [
+  { id:1,  country:'turkey', resort:'Белек',   title:'Rixos Premium Belek',        stars:5, price:24000, oldPrice:29000, rating:9.4, reviews:412, meal:'UAI', line:1, toSea:50,  amen:['pool','spa','kids','wifi','aqua'], hot:true,  popular:98, desc:'Розкішний готель на першій лінії з власним пляжем, аквапарком і кухнею a-la carte без доплат.' },
+  { id:2,  country:'turkey', resort:'Бодрум',  title:'The Bodrum EDITION',         stars:5, price:38000, oldPrice:0,     rating:9.1, reviews:188, meal:'HB',  line:1, toSea:0,   amen:['pool','spa','wifi','gym'], hot:false, popular:74, desc:'Дизайнерський готель над бухтою Егейського моря. Тиша, приватні тераси, спа на 2 000 м².' },
+  { id:3,  country:'turkey', resort:'Кемер',   title:'Maxx Royal Kemer Resort',    stars:5, price:45000, oldPrice:52000, rating:9.6, reviews:530, meal:'UAI', line:1, toSea:80,  amen:['pool','spa','kids','aqua','gym'], hot:true,  popular:95, desc:'VIP-відпочинок у сосновому лісі біля гір. Ультра все включено, гольф і яхт-трансфер.' },
+  { id:4,  country:'turkey', resort:'Анталія', title:'Lara Family Club',           stars:4, price:19000, oldPrice:22000, rating:8.4, reviews:301, meal:'AI',  line:2, toSea:250, amen:['pool','kids','wifi'], hot:true,  popular:80, desc:'Бюджетний сімейний варіант поруч зі старим містом. Анімація українською.' },
+  { id:5,  country:'turkey', resort:'Сіде',    title:'Barut Acanthus & Cennet',    stars:5, price:27500, oldPrice:0,     rating:9.0, reviews:264, meal:'AI',  line:1, toSea:20,  amen:['pool','spa','kids','wifi'], hot:false, popular:71, desc:'Піщаний пляж, поруч античні руїни Сіде, спокійна публіка та сильна кухня.' },
+  { id:6,  country:'egypt', resort:'Шарм-ель-Шейх', title:'Four Seasons Resort',   stars:5, price:32000, oldPrice:37000, rating:9.5, reviews:356, meal:'HB',  line:1, toSea:0,   amen:['pool','spa','diving','wifi'], hot:true,  popular:88, desc:'Найкращий домашній риф у Шарм-ель-Шейху, приватні вілли та власний пірс.' },
+  { id:7,  country:'egypt', resort:'Хургада',  title:'Rixos Premium Magawish',     stars:5, price:27000, oldPrice:31000, rating:9.2, reviews:478, meal:'UAI', line:1, toSea:30,  amen:['pool','spa','kids','aqua','diving'], hot:true,  popular:92, desc:'Величезна територія, піщаний вхід у море та концепція Ultra All Inclusive.' },
+  { id:8,  country:'egypt', resort:'Хургада',  title:'Sunrise Garden Beach',       stars:4, price:17500, oldPrice:0,     rating:8.2, reviews:640, meal:'AI',  line:2, toSea:300, amen:['pool','kids','wifi','aqua'], hot:false, popular:66, desc:'Класика Хургади за адекватні гроші: три басейни, гірки, анімація.' },
+  { id:9,  country:'egypt', resort:'Марса-Алам', title:'Coral Reef Village',       stars:4, price:21000, oldPrice:24000, rating:8.8, reviews:154, meal:'AI',  line:1, toSea:60,  amen:['pool','diving','wifi'], hot:false, popular:58, desc:'Місце для дайверів: риф починається за 40 метрів від берега.' },
+  { id:10, country:'uae',   resort:'Дубай',    title:'Atlantis The Palm',          stars:5, price:62000, oldPrice:71000, rating:9.3, reviews:820, meal:'BB',  line:1, toSea:0,   amen:['pool','spa','kids','aqua','gym','wifi'], hot:true,  popular:99, desc:'Аквапарк Aquaventure і океанаріум у вартості проживання. Пальма Джумейра.' },
+  { id:11, country:'uae',   resort:'Абу-Дабі', title:'Saadiyat Rotana Resort',     stars:5, price:41000, oldPrice:0,     rating:9.0, reviews:233, meal:'HB',  line:1, toSea:100, amen:['pool','spa','gym','wifi'], hot:false, popular:69, desc:'Спокійний острів Саадіят, поруч Лувр Абу-Дабі, пляж з черепахами.' },
+  { id:12, country:'uae',   resort:'Рас-ель-Хайма', title:'Hilton Al Hamra Beach', stars:4, price:29000, oldPrice:33000, rating:8.6, reviews:190, meal:'AI',  line:1, toSea:40,  amen:['pool','kids','wifi','gym'], hot:false, popular:61, desc:'Тихий емірат за годину від Дубая. Дешевше, а море те саме.' },
+  { id:13, country:'greece', resort:'Крит',    title:'Creta Maris Resort',         stars:5, price:34000, oldPrice:39000, rating:9.1, reviews:410, meal:'AI',  line:1, toSea:0,   amen:['pool','spa','kids','wifi'], hot:true,  popular:84, desc:'Готель-село у критському стилі: бунгало, сади, власна бухта.' },
+  { id:14, country:'greece', resort:'Родос',   title:'Mitsis Alila Exclusive',     stars:5, price:30500, oldPrice:0,     rating:8.9, reviews:276, meal:'AI',  line:1, toSea:10,  amen:['pool','spa','wifi','gym'], hot:false, popular:64, desc:'Тільки для дорослих. Довгий пляж Фаліракі та вечері біля води.' },
+  { id:15, country:'greece', resort:'Халкідіки', title:'Potidea Palace',           stars:4, price:23000, oldPrice:26000, rating:8.5, reviews:198, meal:'AI',  line:1, toSea:20,  amen:['pool','kids','wifi','pet'], hot:false, popular:57, desc:'Зелений півострів Кассандра, спокійне мілководдя — добре з дітьми.' },
+  { id:16, country:'spain', resort:'Тенерифе', title:'Iberostar Selection Anthelia', stars:5, price:44000, oldPrice:49000, rating:9.2, reviews:325, meal:'HB', line:1, toSea:80, amen:['pool','spa','kids','gym','wifi'], hot:false, popular:76, desc:'Вічне літо на Канарах: +24 °C у грудні, пляж Дель-Дуке поруч.' },
+  { id:17, country:'spain', resort:'Коста-Брава', title:'Sallés Hotel Mas Tapiolas', stars:4, price:26500, oldPrice:0,   rating:8.7, reviews:120, meal:'BB',  line:2, toSea:900, amen:['pool','spa','wifi','pet'], hot:false, popular:48, desc:'Бутик-готель серед виноградників, за 15 хвилин від бухт Коста-Брави.' },
+  { id:18, country:'maldives', resort:'Мале Атол', title:'Kurumba Maldives',       stars:5, price:98000, oldPrice:115000, rating:9.7, reviews:512, meal:'AI', line:1, toSea:0,  amen:['pool','spa','diving','wifi','gym'], hot:true, popular:97, desc:'25 хвилин катером від аеропорту. Вілли з виходом на білий пісок і риф.' },
+  { id:19, country:'maldives', resort:'Ааду Атол', title:'South Palm Resort',      stars:4, price:74000, oldPrice:0,     rating:9.0, reviews:96,  meal:'AI',  line:1, toSea:0,   amen:['pool','diving','wifi'], hot:false, popular:52, desc:'Камерний острів на 40 вілл, найкращий сноркелінг у південних атолах.' },
+  { id:20, country:'turkey', resort:'Анталія', title:'Akra Hotel Antalya',         stars:5, price:22000, oldPrice:25000, rating:8.8, reviews:352, meal:'BB',  line:1, toSea:0,   amen:['pool','spa','gym','wifi'], hot:false, popular:70, desc:'Міський готель на скелі з видом на Олімпос. Зручно поєднати з екскурсіями.' }
+];
+/* TOUR_DEFAULTS — вбудований каталог (показується, поки база не відповіла або не підключена).
+   BASE_TOURS — «чисті» дані з бази, toursData — робоча копія для сайту. */
+const TOUR_DEFAULTS = JSON.parse(JSON.stringify(toursData));
+const BASE_TOURS = JSON.parse(JSON.stringify(toursData));
+/* Гаряча пропозиція діє до hot_until з бази (однаково для всіх відвідувачів).
+   Коли час вийшов — бейдж і знижка зникають, діє стара ціна (так само рахує і сервер). */
+function hydrateTours() {
+  toursData.splice(0, toursData.length, ...JSON.parse(JSON.stringify(BASE_TOURS)));
+  const now = Date.now(), pool = Object.values(IMG);
+  toursData.forEach((t, i) => {
+    /* Фото готелю: своє з папки hotels/ (1.jpg, 1-2.jpg, 1-3.jpg ...), інакше — запасне з набору IMG */
+    t.gallery = [t.customImg || ('hotels/' + t.id + '.jpg'), 'hotels/' + t.id + '-2.jpg', 'hotels/' + t.id + '-3.jpg'];
+    t.img = t.gallery[0];
+    t.countryName = t.resort + ', ' + ((COUNTRIES.find(c => c.id === t.country) || {}).name || '');
+    if (t.hot) {
+      t.deadline = t.hotUntil ? Date.parse(t.hotUntil) : now + (6 + (i % 5) * 9) * 3600e3;
+      if (now >= t.deadline) expireHot(t);
+    }
+  });
+  const fp = document.getElementById('f-price');
+  if (fp) { const mx = Math.max(130000, ...toursData.map(t => t.price)); if (+fp.max < mx) { const atMax = +fp.value >= +fp.max; fp.max = mx; if (atMax) fp.value = mx; } }
+}
+hydrateTours();
+function expireHot(t) {
+  t.hot = false;
+  if (t.hotOld) { t.price = t.hotOld; t.oldPrice = 0; }
+}
+
+/* ---------- Стан ---------- */
+const LS = {
+  get:(k, d) => { try { return JSON.parse(localStorage.getItem('ot_' + k)) ?? d; } catch (e) { return d; } },
+  set:(k, v) => { try { localStorage.setItem('ot_' + k, JSON.stringify(v)); } catch (e) {} },
+  del:(k) => localStorage.removeItem('ot_' + k)
+};
+let cart      = LS.get('cart', []);
+let favorites = LS.get('fav', []);
+let compare   = LS.get('cmp', []);
+let orders    = [];          // замовлення поточного користувача (див. loadOrders)
+let currency  = LS.get('cur', 'UAH');
+let promo     = null;
+let view      = 'grid';
+let shown     = 6;
+let activeModalTour = null;
+let filtered  = [...toursData];
+const KID_RATE = 0.5;        // дитина до 12 років — 50% вартості дорослого
+const MAX_ADULTS = 6, MAX_KIDS = 4;
+const RATES = { UAH:{ r:1, s:'₴' }, USD:{ r:1/41.5, s:'$' }, EUR:{ r:1/45, s:'€' } };
+
+/* ---------- Утиліти ---------- */
+function money(uah) {
+  const c = RATES[currency];
+  const v = uah * c.r;
+  return Math.round(v).toLocaleString('uk-UA') + ' ' + c.s;
+}
+function tourTotal(t, nights, people, kids) { return Math.round(t.price * (nights / 10) * (people + (kids || 0) * KID_RATE)); }
+/* Телефон: користувач вводить номер сам, лише цифри, максимум 9 */
+function phoneDigits(v) { return String(v || '').replace(/\D/g, '').slice(0, 9); }
+function phoneInput(el) { const d = phoneDigits(el.value); if (el.value !== d) el.value = d; }
+function fullPhone(id) { return phoneDigits(document.getElementById(id).value); }
+function localISODate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function clampInt(v, min, max) { v = Math.round(+v); return isNaN(v) ? min : Math.min(max, Math.max(min, v)); }
+function fmtDate(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+function starsHtml(n) { return '<i class="fa-solid fa-star"></i>'.repeat(n); }
+function esc(s) { return String(s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
+function toast(msg, type) {
+  const colors = { ok:'bg-emerald-600', err:'bg-rose-600', info:'bg-gray-900' };
+  const el = document.createElement('div');
+  el.className = `toast-in ${colors[type] || colors.info} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg`;
+  el.textContent = msg;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2800);
+}
+function countdownText(ms) {
+  if (ms <= 0) return 'Пропозиція завершена';
+  const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+/* ---------- Валюта і тема ---------- */
+function setCurrency(c) { currency = c; LS.set('cur', c); renderAll(); toast('Валюта: ' + c, 'info'); }
+function toggleTheme() {
+  const dark = document.documentElement.classList.toggle('dark');
+  LS.set('theme', dark ? 'dark' : 'light');
+  document.getElementById('theme-icon').className = dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+}
+
+/* ---------- Ініціалізація ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  if (LS.get('theme', 'light') === 'dark') toggleTheme();
+  document.getElementById('currency-select').value = currency;
+  const d = new Date(); d.setDate(d.getDate() + 7);
+  const sd = document.getElementById('s-date');
+  sd.min = localISODate(new Date());
+  sd.value = localISODate(d);
+  setHeroStats();
+  buildCountrySelect(); fillResorts(); buildFilterControls(); buildDirections(); buildSiteReviews(); buildFaq();
+  setView('grid'); switchTab('tours'); checkAuth(); applyFilters(); updateCartUI(); updateBadges();
+  setInterval(tickCountdowns, 1000);
+  initDb();
+  window.addEventListener('scroll', () => document.getElementById('to-top').classList.toggle('hidden', scrollY < 400));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => closeModal(m.id)); });
+});
+
+function buildCountrySelect() {
+  const s = document.getElementById('s-country');
+  s.innerHTML = '<option value="all">Усі країни</option>' + COUNTRIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+function fillResorts() {
+  const cid = document.getElementById('s-country').value;
+  const c = COUNTRIES.find(x => x.id === cid);
+  document.getElementById('s-resort').innerHTML = '<option value="all">Усі курорти</option>' +
+    (c ? c.resorts.map(r => `<option value="${r}">${r}</option>`).join('') : '');
+}
+function buildFilterControls() {
+  document.getElementById('f-stars').innerHTML = [3,4,5].map(n =>
+    `<button data-star="${n}" onclick="toggleStar(this)" class="star-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-50 border border-gray-200 text-gray-700">${n}★</button>`).join('');
+  document.getElementById('f-meal').innerHTML = Object.entries(MEALS).map(([k, v]) =>
+    `<label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"><input type="checkbox" value="${k}" onchange="applyFilters()" class="meal-cb accent-sky-600 w-3.5 h-3.5"> ${v} <span class="text-gray-400">(${k})</span></label>`).join('');
+  document.getElementById('f-amen').innerHTML = Object.entries(AMENITIES).map(([k, v]) =>
+    `<label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"><input type="checkbox" value="${k}" onchange="applyFilters()" class="amen-cb accent-sky-600 w-3.5 h-3.5"> ${v}</label>`).join('');
+  onPriceInput(); onRatingInput();
+}
+function buildDirections() {
+  document.getElementById('directions-grid').innerHTML = COUNTRIES.map(c => {
+    const list = toursData.filter(t => t.country === c.id && !t.hidden);
+    const min = list.length ? Math.min(...list.map(t => t.price)) : 0;
+    return `<button onclick="quickPick('${c.id}')" class="relative h-28 rounded-2xl overflow-hidden group text-left">
+      <img src="${c.img}" alt="${c.name}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      <span class="absolute inset-0 bg-gradient-to-t from-black/75 to-black/10"></span>
+      <span class="absolute bottom-2 left-3 right-3 text-white">
+        <span class="block font-bold text-sm">${c.name}</span>
+        <span class="block text-[11px] text-gray-200">від ${money(min)} · ${list.length} турів</span>
+      </span></button>`;
+  }).join('');
+}
+
+/* ---------- Фільтри та сортування ---------- */
+function onPriceInput() { document.getElementById('price-label').textContent = money(+document.getElementById('f-price').value); applyFilters(); }
+function onRatingInput() { document.getElementById('rating-label').textContent = (+document.getElementById('f-rating').value).toFixed(1); applyFilters(); }
+function toggleStar(btn) {
+  btn.classList.toggle('bg-sky-600'); btn.classList.toggle('text-white');
+  btn.classList.toggle('bg-gray-50'); btn.classList.toggle('text-gray-700');
+  applyFilters();
+}
+function currentFilters() {
+  return {
+    country: document.getElementById('s-country').value,
+    resort:  document.getElementById('s-resort').value,
+    query:   document.getElementById('s-query').value.trim().toLowerCase(),
+    maxPrice:+document.getElementById('f-price').value,
+    stars:   [...document.querySelectorAll('.star-btn.bg-sky-600')].map(b => +b.dataset.star),
+    meals:   [...document.querySelectorAll('.meal-cb:checked')].map(c => c.value),
+    amen:    [...document.querySelectorAll('.amen-cb:checked')].map(c => c.value),
+    line:    +document.getElementById('f-line').value,
+    rating:  +document.getElementById('f-rating').value,
+    hot:     document.getElementById('f-hot').checked,
+    sort:    document.getElementById('sort-select').value
+  };
+}
+function applyFilters(keepPage) {
+  const f = currentFilters();
+  filtered = toursData.filter(t => !t.hidden &&
+    (f.country === 'all' || t.country === f.country) &&
+    (f.resort === 'all' || !f.resort || t.resort === f.resort) &&
+    (!f.query || t.title.toLowerCase().includes(f.query) || t.resort.toLowerCase().includes(f.query)) &&
+    t.price <= f.maxPrice &&
+    (!f.stars.length || f.stars.includes(t.stars)) &&
+    (!f.meals.length || f.meals.includes(t.meal)) &&
+    (!f.amen.length || f.amen.every(a => t.amen.includes(a))) &&
+    (!f.line || t.line <= f.line) &&
+    t.rating >= f.rating &&
+    (!f.hot || t.hot)
+  );
+  const sorters = {
+    'price-asc': (a, b) => a.price - b.price,
+    'price-desc':(a, b) => b.price - a.price,
+    'rating':    (a, b) => b.rating - a.rating,
+    'discount':  (a, b) => ((b.oldPrice ? b.oldPrice - b.price : 0)) - ((a.oldPrice ? a.oldPrice - a.price : 0)),
+    'popular':   (a, b) => b.popular - a.popular
+  };
+  filtered.sort(sorters[f.sort]);
+  if (!keepPage) shown = 6;
+  renderTours();
+  renderChips(f);
+}
+function renderChips(f) {
+  const chips = [];
+  if (f.country !== 'all') chips.push(['Країна: ' + COUNTRIES.find(c => c.id === f.country).name, "document.getElementById('s-country').value='all';fillResorts();applyFilters()"]);
+  if (f.resort !== 'all' && f.resort) chips.push(['Курорт: ' + f.resort, "document.getElementById('s-resort').value='all';applyFilters()"]);
+  if (f.query) chips.push(['Пошук: ' + esc(f.query), "document.getElementById('s-query').value='';applyFilters()"]);
+  if (f.stars.length) chips.push(['Зірки: ' + f.stars.join('/'), "document.querySelectorAll('.star-btn.bg-sky-600').forEach(b=>toggleStar(b))"]);
+  if (f.meals.length) chips.push(['Харчування: ' + f.meals.join(', '), "document.querySelectorAll('.meal-cb:checked').forEach(c=>c.checked=false);applyFilters()"]);
+  if (f.amen.length) chips.push(['Зручності: ' + f.amen.length, "document.querySelectorAll('.amen-cb:checked').forEach(c=>c.checked=false);applyFilters()"]);
+  if (f.hot) chips.push(['Гарячі', "document.getElementById('f-hot').checked=false;applyFilters()"]);
+  document.getElementById('active-chips').innerHTML = chips.map(([label, fn]) =>
+    `<button onclick="${fn}" class="bg-white border border-gray-200 text-gray-600 text-[11px] font-semibold px-3 py-1.5 rounded-lg hover:border-rose-300 hover:text-rose-500 transition">${label} <i class="fa-solid fa-xmark ml-1"></i></button>`).join('');
+}
+function resetFilters() {
+  document.getElementById('s-country').value = 'all'; fillResorts();
+  document.getElementById('s-query').value = '';
+  document.getElementById('f-price').value = 130000;
+  document.getElementById('f-line').value = '0';
+  document.getElementById('f-rating').value = 0;
+  document.getElementById('f-hot').checked = false;
+  document.querySelectorAll('.meal-cb, .amen-cb').forEach(c => c.checked = false);
+  document.querySelectorAll('.star-btn.bg-sky-600').forEach(b => toggleStar(b));
+  onPriceInput(); onRatingInput();
+  toast('Фільтри скинуто', 'info');
+}
+function handleSearch(e) {
+  e.preventDefault();
+  switchTab('tours');
+  applyFilters();
+  document.getElementById('hot').scrollIntoView({ behavior:'smooth' });
+  toast(filtered.length ? `Знайдено турів: ${filtered.length}` : 'Нічого не знайдено', filtered.length ? 'ok' : 'err');
+}
+function quickPick(countryId) {
+  switchTab('tours');
+  document.getElementById('s-country').value = countryId; fillResorts();
+  applyFilters();
+  document.getElementById('hot').scrollIntoView({ behavior:'smooth' });
+}
+function setView(v) {
+  view = v;
+  document.getElementById('view-grid').className = 'px-2.5 py-1.5 rounded-lg text-xs ' + (v === 'grid' ? 'bg-white shadow text-sky-600' : 'text-gray-500');
+  document.getElementById('view-list').className = 'px-2.5 py-1.5 rounded-lg text-xs ' + (v === 'list' ? 'bg-white shadow text-sky-600' : 'text-gray-500');
+  const c = document.getElementById('tours-container');
+  c.className = v === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'flex flex-col gap-3';
+  renderTours();
+}
+function loadMore() { shown += 6; renderTours(); }
+
+/* ---------- Картки ---------- */
+function cardHtml(t, compact) {
+  const isFav = favorites.includes(t.id), inCmp = compare.includes(t.id);
+  const disc = t.oldPrice ? Math.round((1 - t.price / t.oldPrice) * 100) : 0;
+  const badges = `
+    ${t.hot ? '<span class="bg-rose-500 text-white text-[10px] font-bold px-2 py-1 rounded-lg">Гарячий тур</span>' : ''}
+    ${disc ? `<span class="bg-amber-400 text-gray-900 text-[10px] font-bold px-2 py-1 rounded-lg">−${disc}%</span>` : ''}`;
+  const actions = `
+    <button onclick="event.stopPropagation(); toggleFav(${t.id})" title="В обране" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full text-gray-600 shadow flex items-center justify-center">
+      <i class="${isFav ? 'fa-solid text-rose-500' : 'fa-regular'} fa-heart"></i></button>
+    <button onclick="event.stopPropagation(); toggleCompare(${t.id})" title="Порівняти" class="w-8 h-8 bg-white/90 hover:bg-white rounded-full shadow flex items-center justify-center ${inCmp ? 'text-amber-500' : 'text-gray-600'}">
+      <i class="fa-solid fa-scale-balanced text-xs"></i></button>`;
+  const timer = t.hot ? `<p class="text-[10px] font-bold text-rose-500 mt-1"><i class="fa-regular fa-clock mr-1"></i>до кінця: <span class="cd" data-deadline="${t.deadline}"></span></p>` : '';
+  const info = `
+    <div class="flex flex-wrap gap-1 text-[10px] text-gray-500">
+      <span class="bg-gray-100 px-1.5 py-0.5 rounded">${MEALS[t.meal]}</span>
+      <span class="bg-gray-100 px-1.5 py-0.5 rounded">${t.line}-а лінія</span>
+      <span class="bg-gray-100 px-1.5 py-0.5 rounded">${t.toSea ? t.toSea + ' м до моря' : 'на пляжі'}</span>
+    </div>`;
+
+  if (compact === 'list') {
+    return `<div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition flex flex-col sm:flex-row overflow-hidden cursor-pointer" onclick="openTourModal(${t.id})">
+      <div class="relative sm:w-56 h-40 sm:h-auto shrink-0">
+        <img src="${t.img}" alt="${esc(t.title)}" class="w-full h-full object-cover">
+        <div class="absolute top-2 left-2 flex gap-1">${badges}</div>
+        <div class="absolute top-2 right-2 flex gap-1">${actions}</div>
+      </div>
+      <div class="p-4 flex-1 flex flex-col sm:flex-row gap-3 justify-between">
+        <div class="space-y-1.5">
+          <span class="text-xs text-gray-400">${t.countryName}</span>
+          <h3 class="font-bold text-gray-900 text-sm">${esc(t.title)}</h3>
+          <div class="flex items-center gap-2"><div class="flex text-amber-400 text-xs gap-0.5">${starsHtml(t.stars)}</div>
+            <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">${t.rating}</span>
+            <span class="text-[11px] text-gray-400">${t.reviews} відгуків</span></div>
+          ${info}
+          <p class="text-xs text-gray-500 line-clamp-2 max-w-md">${esc(t.desc)}</p>
+        </div>
+        <div class="text-right shrink-0">
+          ${t.oldPrice ? `<span class="text-xs text-gray-400 line-through block">${money(t.oldPrice)}</span>` : ''}
+          <span class="text-lg font-black text-sky-600">${money(t.price)}</span>
+          <span class="block text-[10px] text-gray-400">за особу / 10 ночей</span>
+          ${timer}
+          <button onclick="event.stopPropagation(); quickAdd(${t.id})" class="mt-2 bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs">У кошик</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return `<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all border border-gray-100 flex flex-col group cursor-pointer" onclick="openTourModal(${t.id})">
+    <div class="relative h-44 overflow-hidden">
+      <img src="${t.img}" alt="${esc(t.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+      <div class="absolute top-2 left-2 flex gap-1">${badges}</div>
+      <div class="absolute top-2 right-2 flex gap-1">${actions}</div>
+    </div>
+    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+      <div class="space-y-1.5">
+        <span class="text-xs text-gray-400">${t.countryName}</span>
+        <h3 class="font-bold text-gray-900 text-sm line-clamp-1">${esc(t.title)}</h3>
+        <div class="flex items-center gap-2"><div class="flex text-amber-400 text-xs gap-0.5">${starsHtml(t.stars)}</div>
+          <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded">${t.rating}</span></div>
+        ${info}
+      </div>
+      <div class="pt-2 border-t border-gray-100 flex items-end justify-between">
+        <div>
+          ${t.oldPrice ? `<span class="text-[10px] text-gray-400 line-through block">${money(t.oldPrice)}</span>` : '<span class="text-[10px] text-gray-400 block">Ціна від</span>'}
+          <span class="text-base font-black text-sky-600">${money(t.price)}</span>
+          ${timer}
+        </div>
+        <button onclick="event.stopPropagation(); quickAdd(${t.id})" class="bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">У кошик</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderTours() {
+  const c = document.getElementById('tours-container');
+  const list = filtered.slice(0, shown);
+  c.innerHTML = list.map(t => cardHtml(t, view === 'list' ? 'list' : '')).join('');
+  document.getElementById('results-count').textContent = filtered.length;
+  document.getElementById('empty-state').classList.toggle('hidden', filtered.length !== 0);
+  document.getElementById('load-more').classList.toggle('hidden', shown >= filtered.length);
+  tickCountdowns();
+}
+function renderFavorites() {
+  const list = toursData.filter(t => favorites.includes(t.id) && !t.hidden);
+  document.getElementById('fav-container').innerHTML = list.map(t => cardHtml(t, '')).join('');
+  document.getElementById('fav-empty').classList.toggle('hidden', list.length !== 0);
+}
+function renderAll() {
+  document.getElementById('price-label').textContent = money(+document.getElementById('f-price').value);
+  applyFilters(true); renderFavorites(); updateCartUI(); buildDirections(); renderAccount();
+}
+function tickCountdowns() {
+  const expired = toursData.filter(t => t.hot && Date.now() >= t.deadline);
+  if (expired.length) { expired.forEach(expireHot); renderAll(); return; }
+  document.querySelectorAll('.cd').forEach(el => { el.textContent = countdownText(+el.dataset.deadline - Date.now()); });
+}
+
+/* ---------- Обране / порівняння ---------- */
+function updateBadges() {
+  const set = (id, n, cls) => { const el = document.getElementById(id); el.textContent = n; el.classList.toggle('hidden', n === 0); };
+  set('fav-count', favorites.length); set('cmp-count', compare.length); set('cart-count', cart.length);
+}
+function toggleFav(id) {
+  const i = favorites.indexOf(id);
+  i > -1 ? favorites.splice(i, 1) : favorites.push(id);
+  LS.set('fav', favorites); updateBadges(); renderTours(); renderFavorites();
+  toast(i > -1 ? 'Видалено з обраного' : 'Додано в обране', i > -1 ? 'info' : 'ok');
+}
+function toggleCompare(id) {
+  const i = compare.indexOf(id);
+  if (i > -1) compare.splice(i, 1);
+  else { if (compare.length >= 3) return toast('У порівнянні максимум 3 тури', 'err'); compare.push(id); }
+  LS.set('cmp', compare); updateBadges(); renderTours(); renderFavorites();
+}
+function openCompare() {
+  const list = toursData.filter(t => compare.includes(t.id));
+  const body = document.getElementById('compare-body');
+  if (!list.length) {
+    body.innerHTML = '<p class="text-sm text-gray-500">Додайте 2–3 тури кнопкою <i class="fa-solid fa-scale-balanced text-amber-500"></i> на картці — і побачите таблицю відмінностей.</p>';
+  } else {
+    const rows = [
+      ['Готель', t => `<strong>${esc(t.title)}</strong>`],
+      ['Напрямок', t => t.countryName],
+      ['Зірки', t => t.stars + '★'],
+      ['Рейтинг', t => `${t.rating} (${t.reviews})`],
+      ['Харчування', t => MEALS[t.meal]],
+      ['Лінія / до моря', t => `${t.line}-а · ${t.toSea || 0} м`],
+      ['Зручності', t => t.amen.map(a => AMENITIES[a]).join(', ')],
+      ['Ціна', t => `<span class="font-black text-sky-600">${money(t.price)}</span>`]
+    ];
+    body.innerHTML = `<table class="w-full text-xs border-collapse">
+      <thead><tr><th></th>${list.map(t => `<th class="p-2 align-bottom"><img src="${t.img}" alt="${esc(t.title)}" class="w-full h-20 object-cover rounded-lg mb-1">
+        <button onclick="toggleCompare(${t.id});openCompare()" class="text-[10px] text-rose-500">прибрати</button></th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([label, fn], idx) => `<tr class="${idx % 2 ? 'bg-gray-50' : ''}">
+        <td class="p-2 font-bold text-gray-500 whitespace-nowrap">${label}</td>
+        ${list.map(t => `<td class="p-2 text-gray-700">${fn(t)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  openModal('compare-modal');
+}
+
+/* ---------- Модалка туру ---------- */
+let tourTab = 'desc';
+function openTourModal(id) {
+  const t = toursData.find(x => x.id === id);
+  if (!t) return;
+  activeModalTour = t;
+  document.getElementById('modal-tour-title').textContent = t.title;
+  document.getElementById('modal-tour-country').textContent = t.countryName;
+  document.getElementById('modal-tour-stars').innerHTML = starsHtml(t.stars);
+  document.getElementById('modal-tour-rating').textContent = `${t.rating} · ${t.reviews} відгуків`;
+  document.getElementById('m-nights').value = document.getElementById('s-nights').value;
+  document.getElementById('m-people').value = clampInt(document.getElementById('s-adults').value || 1, 1, MAX_ADULTS);
+  document.getElementById('m-kids').value = clampInt(document.getElementById('s-kids').value, 0, MAX_KIDS);
+  galSelect(0);
+  document.getElementById('gal-thumbs').innerHTML = t.gallery.map((g, i) =>
+    `<button onclick="galSelect(${i})" class="flex-1"><img src="${g}" alt="${esc(t.title)} — фото ${i + 1}" class="h-14 w-full object-cover rounded-lg border-2 border-transparent hover:border-sky-500"></button>`).join('');
+  setTourTab(tourTab);
+  updateModalPrice();
+  openModal('tour-modal');
+}
+function galSelect(i) { document.getElementById('gal-main').src = activeModalTour.gallery[i]; }
+function setTourTab(tab) {
+  tourTab = tab;
+  ['desc','amen','rev'].forEach(k => {
+    document.getElementById('tt-' + k).className = 'tour-tab px-3 py-2 ' + (k === tab ? 'text-sky-600 border-b-2 border-sky-600' : 'text-gray-400 hover:text-gray-600');
+  });
+  const t = activeModalTour, box = document.getElementById('tour-tab-body');
+  if (!t) return;
+  if (tab === 'desc') {
+    box.innerHTML = `<p>${esc(t.desc)}</p>
+      <ul class="mt-2 space-y-1">
+        <li><i class="fa-solid fa-utensils w-4 text-sky-600"></i> ${MEALS[t.meal]} (${t.meal})</li>
+        <li><i class="fa-solid fa-umbrella-beach w-4 text-sky-600"></i> ${t.line}-а лінія, ${t.toSea || 0} м до моря</li>
+        <li><i class="fa-solid fa-plane-departure w-4 text-sky-600"></i> Переліт, трансфер і страховка у вартості</li>
+        <li><i class="fa-solid fa-clock w-4 text-sky-600"></i> Заїзд 14:00, виїзд 12:00</li>
+      </ul>`;
+  } else if (tab === 'amen') {
+    box.innerHTML = `<div class="grid grid-cols-2 gap-1.5">${Object.entries(AMENITIES).map(([k, v]) =>
+      `<span class="${t.amen.includes(k) ? 'text-gray-700' : 'text-gray-300 line-through'}"><i class="fa-solid ${t.amen.includes(k) ? 'fa-check text-emerald-500' : 'fa-xmark'} mr-1.5"></i>${v}</span>`).join('')}</div>`;
+  } else {
+    if (sb && !reviewsCache[t.id]) {
+      reviewsCache[t.id] = [];
+      loadReviews(t.id).then(() => { if (tourTab === 'rev' && activeModalTour && activeModalTour.id === t.id) setTourTab('rev'); });
+    }
+    const list = (reviewsCache[t.id] || []).concat([
+      { n:'Ірина', r:10, txt:'Другий рік поспіль сюди. Персонал пам\'ятає на ім\'я, море чисте.' },
+      { n:'Олег',  r:8,  txt:'Готель відповідає опису. Мінус — багато людей біля басейну в обід.' }
+    ]);
+    box.innerHTML = list.map(r => `<div class="border-b border-gray-100 py-2">
+        <p class="font-bold text-gray-800 text-[11px]">${esc(r.n)} <span class="text-amber-500">${r.r}/10</span></p>
+        <p>${esc(r.txt)}</p></div>`).join('') +
+      `<form onsubmit="addReview(event, ${t.id})" class="mt-2 space-y-1.5">
+        <input id="rev-name" required placeholder="Ваше ім'я" class="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
+        <textarea id="rev-text" required rows="2" placeholder="Враження від готелю" class="w-full px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs"></textarea>
+        <div class="flex gap-2"><input id="rev-rate" type="number" required min="1" max="10" value="9" class="w-20 px-2 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs">
+        <button class="flex-1 bg-gray-900 text-white rounded-lg text-xs font-bold py-1.5">Залишити відгук</button></div>
+      </form>`;
+  }
+}
+function updateModalPrice() {
+  if (!activeModalTour) return;
+  const n = +document.getElementById('m-nights').value, p = modalPeople(), k = modalKids();
+  document.getElementById('modal-tour-price').textContent = money(tourTotal(activeModalTour, n, p, k));
+  document.getElementById('modal-tour-old').textContent = activeModalTour.oldPrice ? money(tourTotal({ price:activeModalTour.oldPrice }, n, p, k)) : '';
+}
+
+/* ---------- Кошик ---------- */
+function modalPeople() { return clampInt(document.getElementById('m-people').value || 1, 1, MAX_ADULTS); }
+function modalKids() { return clampInt(document.getElementById('m-kids').value, 0, MAX_KIDS); }
+function tripParams() {
+  return { city:document.getElementById('s-city').value, date:document.getElementById('s-date').value };
+}
+function addItem(tour, nights, people, kids) {
+  const { city, date } = tripParams();
+  if (!date || date < localISODate(new Date())) { toast('Оберіть дату вильоту не раніше сьогодні', 'err'); return false; }
+  kids = kids || 0;
+  const ex = cart.find(i => i.id === tour.id && i.nights === nights && i.city === city && i.date === date);
+  if (ex) {
+    ex.people = Math.min(MAX_ADULTS, ex.people + people);
+    ex.kids = Math.min(MAX_KIDS, (ex.kids || 0) + kids);
+  } else cart.push({ id:tour.id, nights, people, kids, city, date });
+  LS.set('cart', cart); updateCartUI(); updateBadges();
+  toast(`${tour.title} — у кошику`, 'ok');
+  return true;
+}
+function quickAdd(id) {
+  const t = toursData.find(x => x.id === id);
+  addItem(t, +document.getElementById('s-nights').value, clampInt(document.getElementById('s-adults').value || 1, 1, MAX_ADULTS), clampInt(document.getElementById('s-kids').value, 0, MAX_KIDS));
+}
+function addToCartCurrentModal() {
+  if (!activeModalTour) return;
+  if (addItem(activeModalTour, +document.getElementById('m-nights').value, modalPeople(), modalKids())) closeModal('tour-modal');
+}
+function changeQty(i, d, field) {
+  if (field === 'kids') cart[i].kids = clampInt((cart[i].kids || 0) + d, 0, MAX_KIDS);
+  else cart[i].people = clampInt(cart[i].people + d, 1, MAX_ADULTS);
+  LS.set('cart', cart); updateCartUI();
+}
+function removeFromCart(i) { cart.splice(i, 1); LS.set('cart', cart); updateCartUI(); updateBadges(); }
+function cartSum() {
+  return cart.reduce((s, it) => { const t = toursData.find(x => x.id === it.id); return s + tourTotal(t, it.nights, it.people, it.kids); }, 0);
+}
+function discountValue(sum) {
+  if (!promo) return 0;
+  return promo.flat ? Math.min(promo.flat, sum) : Math.round(sum * promo.off);
+}
+function updateCartUI() {
+  const list = document.getElementById('cart-items-list');
+  if (!cart.length) {
+    list.innerHTML = '<p class="text-gray-400 text-center text-sm py-6">Кошик порожній — оберіть тур у каталозі</p>';
+  } else {
+    list.innerHTML = cart.map((it, i) => {
+      const t = toursData.find(x => x.id === it.id);
+      return `<div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-xl">
+        <img src="${t.img}" alt="${esc(t.title)}" class="w-12 h-12 rounded-lg object-cover">
+        <div class="flex-1 min-w-0">
+          <strong class="block text-gray-800 text-xs truncate">${esc(t.title)}</strong>
+          <span class="text-[10px] text-gray-400 block">${t.countryName} · ${it.nights} ночей</span>
+          <span class="text-[10px] text-gray-400 block">${it.city ? 'Виліт: ' + esc(it.city) : ''}${it.date ? ', ' + fmtDate(it.date) : ''}</span>
+          <div class="flex items-center gap-1.5 mt-1">
+            <button onclick="changeQty(${i},-1)" class="w-5 h-5 rounded bg-white border border-gray-200 text-xs">−</button>
+            <span class="text-[11px] font-bold">${it.people} дор.</span>
+            <button onclick="changeQty(${i},1)" ${it.people >= MAX_ADULTS ? 'disabled' : ''} class="w-5 h-5 rounded bg-white border border-gray-200 text-xs disabled:opacity-40">+</button>
+            <button onclick="changeQty(${i},-1,'kids')" class="w-5 h-5 rounded bg-white border border-gray-200 text-xs ml-2">−</button>
+            <span class="text-[11px] font-bold">${it.kids || 0} діт.</span>
+            <button onclick="changeQty(${i},1,'kids')" ${(it.kids || 0) >= MAX_KIDS ? 'disabled' : ''} class="w-5 h-5 rounded bg-white border border-gray-200 text-xs disabled:opacity-40">+</button>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="font-bold text-sky-600 text-xs block">${money(tourTotal(t, it.nights, it.people, it.kids))}</span>
+          <button onclick="removeFromCart(${i})" class="text-rose-500 hover:text-rose-700 text-xs mt-1"><i class="fa-solid fa-trash"></i></button>
+        </div></div>`;
+    }).join('');
+  }
+  const sum = cartSum(), disc = discountValue(sum), total = sum - disc;
+  document.getElementById('cart-sum').textContent = money(sum);
+  document.getElementById('cart-discount').textContent = '−' + money(disc);
+  document.getElementById('promo-row').classList.toggle('hidden', !promo);
+  if (promo) document.getElementById('promo-name').textContent = promo.name;
+  document.getElementById('cart-total').textContent = money(total);
+  document.getElementById('cart-prepay').textContent = money(Math.round(total * 0.2));
+  updateBadges();
+}
+/* ---------- Оформлення ---------- */
+function bookTourNow() {
+  if (!activeModalTour) return;
+  if (!addItem(activeModalTour, +document.getElementById('m-nights').value, modalPeople(), modalKids())) return;
+  closeModal('tour-modal'); startCheckout();
+}
+function coStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step-dot-' + i).className = 'px-2 py-1 rounded-lg ' + (i === n ? 'bg-sky-600 text-white' : 'bg-gray-100 text-gray-500');
+    const el = document.getElementById('co-step-' + i);
+    if (el) el.classList.toggle('hidden', i !== n);
+  });
+}
+function startCheckout() {
+  if (!cart.length) return toast('Спочатку додайте тур у кошик', 'err');
+  const u = currentUser;
+  if (!u) { closeModal('cart-modal'); toast('Увійдіть або зареєструйтесь, щоб оформити замовлення', 'info'); pendingCheckout = true; return openModal('auth-modal'); }
+  closeModal('cart-modal');
+  document.querySelector('input[name=pay][value=prepay]').checked = true;
+  if (u) { document.getElementById('co-name').value = u.name || ''; document.getElementById('co-email').value = u.email || ''; document.getElementById('co-phone').value = phoneDigits(u.phone); }
+  coStep(1); openModal('checkout-modal');
+}
+function checkoutStep2(e) {
+  e.preventDefault();
+  const phone = phoneDigits(document.getElementById('co-phone').value);
+  if (phone.length !== 9) return toast('Перевірте номер телефону', 'err');
+  const update = () => {
+    const c = payCalc(document.querySelector('input[name=pay]:checked').value);
+    document.getElementById('co-amount').textContent = money(c.payNow) + (c.method === 'full' ? ` (знижка 2% −${money(c.fullDisc)} врахована)` : '');
+  };
+  document.querySelectorAll('input[name=pay]').forEach(r => r.onchange = update);
+  update();
+  coStep(2);
+}
+/* Єдиний розрахунок оплати — і для показу, і для запису в замовлення */
+function payCalc(method) {
+  const sum = cartSum(), disc = discountValue(sum), base = sum - disc;
+  const fullDisc = method === 'full' ? Math.round(base * 0.02) : 0;
+  const total = base - fullDisc;
+  const payNow = method === 'full' ? total : method === 'office' ? 0 : Math.round(total * 0.2);
+  return { method, sum, promoDisc:disc, fullDisc, total, payNow };
+}
+function checkoutBack() { coStep(1); }
+/* Замовлення, вхід і реєстрація — див. блок «БАЗА ДАНИХ» нижче */
+let pendingCheckout = false;
+function togglePass(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.innerHTML = el.type === 'password' ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+}
+function switchAuthTab(tab) {
+  const login = tab === 'login';
+  document.getElementById('login-form').classList.toggle('hidden', !login);
+  document.getElementById('register-form').classList.toggle('hidden', login);
+  document.getElementById('tab-login-btn').className = 'w-1/2 py-2 border-b-2 ' + (login ? 'border-sky-600 text-sky-600' : 'border-transparent text-gray-400 hover:text-gray-600');
+  document.getElementById('tab-register-btn').className = 'w-1/2 py-2 border-b-2 ' + (!login ? 'border-emerald-600 text-emerald-600' : 'border-transparent text-gray-400 hover:text-gray-600');
+}
+function checkAuth() {
+  const user = currentUser;
+  const c = document.getElementById('auth-container');
+  c.innerHTML = user
+    ? `<button onclick="switchTab('account')" class="flex items-center gap-2 bg-sky-50 border border-sky-100 px-3 py-1.5 rounded-xl">
+         <i class="fa-solid fa-circle-user text-sky-600"></i>
+         <span class="text-xs font-bold text-gray-800 hidden sm:inline">${esc(user.name || user.email)}</span></button>`
+    : `<button onclick="openModal('auth-modal')" class="bg-sky-600 hover:bg-sky-700 text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
+         <i class="fa-regular fa-user"></i><span class="hidden sm:inline">Увійти</span></button>`;
+  renderAccount(); updateAdminNav();
+}
+
+/* ---------- Кабінет ---------- */
+function renderAccount() {
+  const box = document.getElementById('account-body');
+  if (!box) return;
+  const user = currentUser;
+  if (!user) {
+    box.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+      <i class="fa-regular fa-user text-3xl text-gray-300"></i>
+      <p class="mt-3 font-bold text-gray-700">Увійдіть, щоб бачити бронювання</p>
+      <button onclick="openModal('auth-modal')" class="mt-4 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Увійти або зареєструватись</button></div>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
+        <div class="w-14 h-14 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-user"></i></div>
+        <p class="font-bold text-gray-900">${esc(user.name || '—')}</p>
+        <p class="text-xs text-gray-500">${esc(user.email)}</p>
+        <p class="text-xs text-gray-500">${esc(user.phone || 'телефон не вказано')}</p>
+        <div class="flex gap-2 pt-2">
+          <span class="text-[11px] bg-amber-50 text-amber-700 font-bold px-2 py-1 rounded-lg">Бонусів: ${orders.length * 500}</span>
+          <span class="text-[11px] bg-emerald-50 text-emerald-700 font-bold px-2 py-1 rounded-lg">Поїздок: ${orders.length}</span>
+        </div>
+        ${isAdmin() ? `<button onclick="switchTab('admin')" class="mt-3 w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2 rounded-xl"><i class="fa-solid fa-shield-halved mr-1"></i>Адмін-панель</button>` : ''}
+        <button onclick="logout()" class="mt-3 w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-2 rounded-xl">Вийти</button>
+      </div>
+      <div class="md:col-span-2 space-y-3">
+        <h2 class="text-lg font-bold text-gray-900">Мої бронювання</h2>
+        ${orders.length ? orders.map(o => `
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+            <div class="flex items-center justify-between">
+              <div><p class="font-bold text-sm text-gray-900">${o.id}</p><p class="text-[11px] text-gray-400">${o.date}</p></div>
+              <span class="text-[11px] font-bold bg-amber-50 text-amber-700 px-2 py-1 rounded-lg">${o.status}</span>
+            </div>
+            <ul class="mt-2 space-y-1 text-xs text-gray-600">
+              ${o.items.map(i => `<li>${esc(i.title)} — ${esc(i.where)}, ${i.nights} ночей, ${i.people} дор.${i.kids ? ' + ' + i.kids + ' діт.' : ''}${i.city ? ', виліт ' + esc(i.city) : ''}${i.depart ? ' ' + fmtDate(i.depart) : ''} <span class="font-bold text-gray-800">${money(i.sum)}</span></li>`).join('')}
+            </ul>
+            <p class="text-sm font-black text-sky-600 mt-2">${money(o.total)}${o.fullPayDiscount ? ` <span class="text-[11px] font-semibold text-emerald-600">(−2% за повну оплату)</span>` : ''}</p>
+            ${o.paidNow != null ? `<p class="text-[11px] text-gray-400">Сплачено при оформленні: ${money(o.paidNow)}</p>` : ''}
+          </div>`).join('')
+        : `<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center">
+             <p class="text-sm font-bold text-gray-700">Бронювань поки немає</p>
+             <button onclick="switchTab('tours')" class="mt-3 bg-sky-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Обрати тур</button></div>`}
+      </div>
+    </div>`;
+}
+
+/* ---------- Відгуки та FAQ ---------- */
+function buildSiteReviews() {
+  const data = [
+    { n:'Марина К.', t:'Летіли в Белек з дітьми. Менеджер підібрала готель з дитячим клубом — діти були зайняті, ми відпочили.', r:10 },
+    { n:'Андрій П.', t:'Ціна виявилась нижчою, ніж на сайтах-агрегаторах. Документи прислали одразу після оплати.', r:9 },
+    { n:'Оксана Л.', t:'Рейс перенесли, о 6 ранку відповіли в телеграмі й переоформили трансфер. Це і є сервіс.', r:10 }
+  ];
+  document.getElementById('site-reviews').innerHTML = data.map(r => `
+    <div class="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+      <div class="flex text-amber-400 text-xs gap-0.5">${starsHtml(5)}</div>
+      <p class="text-sm text-gray-600 mt-2 leading-relaxed">${r.t}</p>
+      <p class="text-xs font-bold text-gray-900 mt-3">${r.n} <span class="text-gray-400 font-normal">· оцінка ${r.r}/10</span></p>
+    </div>`).join('');
+}
+function buildFaq() {
+  const faq = [
+    ['Що входить у вартість туру?', 'Переліт в обидві сторони, груповий трансфер аеропорт — готель, проживання з обраним харчуванням і базова медична страховка.'],
+    ['Яка передоплата?', 'Стандартно 20% від вартості. Залишок — не пізніше ніж за 14 днів до вильоту. При повній оплаті одразу діє знижка 2%.'],
+    ['Чи можна скасувати бронювання?', 'Так, безкоштовно за 14 днів до вильоту. Пізніше утримується фактично понесена вартість (авіаквиток, невиїзд у готелі).'],
+    ['Як оформити візу?', 'Для Туреччини, Єгипту та ОАЕ віза не потрібна або оформлюється після прильоту. Для Греції та Іспанії потрібен шенген — допомагаємо з документами.'],
+    ['Коли надішлють ваучер?', 'Протягом 24 годин після підтвердження готелю. Ваучер, квитки та страховка приходять одним листом на пошту.']
+  ];
+  document.getElementById('faq-list').innerHTML = faq.map(([q, a], i) => `
+    <div class="bg-white rounded-2xl border border-gray-100">
+      <button onclick="toggleFaq(${i})" class="w-full flex items-center justify-between gap-3 p-4 text-left">
+        <span class="font-bold text-sm text-gray-900">${q}</span>
+        <i id="faq-ic-${i}" class="fa-solid fa-plus text-sky-600 text-xs shrink-0"></i>
+      </button>
+      <p id="faq-${i}" class="hidden px-4 pb-4 text-sm text-gray-600 leading-relaxed">${a}</p>
+    </div>`).join('');
+}
+function toggleFaq(i) {
+  const p = document.getElementById('faq-' + i), open = p.classList.toggle('hidden');
+  document.getElementById('faq-ic-' + i).className = 'fa-solid text-sky-600 text-xs shrink-0 ' + (open ? 'fa-plus' : 'fa-minus');
+}
+function subscribe(e) { e.preventDefault(); toast('Підписку оформлено: ' + document.getElementById('sub-email').value, 'ok'); e.target.reset(); }
+function sendCallback(e) { e.preventDefault(); closeModal('callback-modal'); toast('Передзвонимо на ' + fullPhone('cb-phone'), 'ok'); e.target.reset(); }
+
+/* ---------- Модалки та вкладки ---------- */
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.classList.add('modal-active'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-active');
+}
+function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn py-3 whitespace-nowrap text-gray-600 hover:text-sky-600');
+  const c = document.getElementById('content-' + name); if (c) c.classList.remove('hidden');
+  const b = document.getElementById('tab-' + name); if (b) b.className = 'tab-btn py-3 whitespace-nowrap text-sky-600 border-b-2 border-sky-600 -mb-px';
+  if (name === 'favorites') renderFavorites();
+  if (name === 'account') renderAccount();
+  if (name === 'admin') renderAdmin();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* =========================================================
+   БАЗА ДАНИХ: тури, акаунти, замовлення, відгуки (Supabase)
+   ========================================================= */
+function tourFromDb(r) {
+  return { id:r.id, title:r.title, country:r.country, resort:r.resort, stars:r.stars, price:r.price, oldPrice:r.old_price || 0,
+    rating:+r.rating, reviews:r.reviews, meal:r.meal, line:r.line, toSea:r.to_sea, amen:r.amen || [], hot:r.hot, hotUntil:r.hot_until,
+    hidden:r.hidden, popular:r.popular, desc:r.descr, customImg:r.img };
+}
+function tourToDb(t) {
+  return { title:t.title, country:t.country, resort:t.resort, stars:t.stars, price:t.price, old_price:t.oldPrice || 0, rating:t.rating,
+    reviews:t.reviews || 0, meal:t.meal, line:t.line, to_sea:t.toSea || 0, amen:t.amen || [], hot:!!t.hot, hot_until:t.hot ? (t.hotUntil || null) : null,
+    hidden:!!t.hidden, popular:t.popular || 50, descr:t.desc || '', img:t.customImg || '' };
+}
+function orderFromDb(o) {
+  return { id:o.id, date:new Date(o.created_at).toLocaleDateString('uk-UA'), createdAt:o.created_at, userId:o.user_id, pay:o.pay,
+    name:o.name, phone:o.phone, email:o.email, note:o.note, items:o.items || [], subtotal:o.subtotal, promoCode:o.promo_code,
+    promoDiscount:o.promo_discount, fullPayDiscount:o.full_pay_discount, total:o.total, paidNow:o.paid_now, status:o.status };
+}
+function setHeroStats() {
+  const list = toursData.filter(t => !t.hidden);
+  document.getElementById('hero-stats').textContent = `${list.length} готелів у ${new Set(list.map(t => t.country)).size} країнах`;
+}
+function showDbBanner() {
+  const d = document.createElement('div');
+  d.className = 'bg-amber-400 text-gray-900 text-xs font-semibold text-center px-4 py-2';
+  d.innerHTML = '<i class="fa-solid fa-database mr-1.5"></i>База даних не підключена: вставте anon key у <code>SUPABASE_ANON_KEY</code>. Зараз сайт працює в режимі перегляду.';
+  document.body.prepend(d);
+}
+async function initDb() {
+  if (!sb) { showDbBanner(); checkAuth(); return; }
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === 'SIGNED_OUT' && currentUser) { currentUser = null; orders = []; checkAuth(); }
+  });
+  await Promise.all([loadTours(), loadProfile().then(loadOrders)]);
+  checkAuth();
+}
+async function loadTours() {
+  if (!sb) return;
+  const { data, error } = await sb.from('tours').select('*').order('id');
+  if (error) { console.error(error); return toast('Не вдалося завантажити тури з бази', 'err'); }
+  BASE_TOURS.splice(0, BASE_TOURS.length, ...data.map(tourFromDb));
+  hydrateTours();
+  const ok = id => toursData.some(t => t.id === id && !t.hidden);
+  cart = cart.filter(i => ok(i.id)); favorites = favorites.filter(ok); compare = compare.filter(ok);
+  LS.set('cart', cart); LS.set('fav', favorites); LS.set('cmp', compare);
+  setHeroStats(); renderAll(); updateBadges();
+}
+/* Повертає профіль, null (не увійшов) або 'blocked' */
+async function loadProfile() {
+  currentUser = null;
+  if (!sb) return null;
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const u = session.user;
+  const { data } = await sb.from('profiles').select('*').eq('id', u.id).maybeSingle();
+  const p = data || { id:u.id, email:u.email, name:(u.user_metadata || {}).name || '', phone:(u.user_metadata || {}).phone || '', role:'client', blocked:false };
+  if (p.blocked) { await sb.auth.signOut(); return 'blocked'; }
+  currentUser = { ...p, email:p.email || u.email };
+  return currentUser;
+}
+async function loadOrders() {
+  orders = [];
+  if (!sb || !currentUser) return;
+  const { data, error } = await sb.from('orders').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false });
+  if (!error) orders = data.map(orderFromDb);
+}
+function authErrText(error) {
+  const m = (error && error.message) || '';
+  if (/invalid login credentials/i.test(m)) return 'Невірний email або пароль.';
+  if (/email not confirmed/i.test(m)) return 'Email не підтверджено — перевірте пошту.';
+  if (/already registered|already exists/i.test(m)) return 'Такий email вже зареєстрований. Увійдіть.';
+  if (/password/i.test(m)) return 'Пароль занадто простий (мін. 6 символів).';
+  if (/rate limit|too many/i.test(m)) return 'Забагато спроб. Спробуйте за кілька хвилин.';
+  return m || 'Помилка з\'єднання з базою.';
+}
+function showErr(el, text) { el.textContent = text; el.classList.remove('hidden'); }
+function setBusy(form, busy) { form.querySelectorAll('button[type=submit],button:not([type])').forEach(b => { b.disabled = busy; b.classList.toggle('opacity-60', busy); }); }
+async function afterAuth() {
+  await loadOrders(); checkAuth(); closeModal('auth-modal');
+  if (pendingCheckout && cart.length) { pendingCheckout = false; startCheckout(); }
+}
+async function handleRegister(e) {
+  e.preventDefault();
+  const err = document.getElementById('reg-error');
+  if (!sb) return showErr(err, DB_OFF_MSG);
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const name = document.getElementById('reg-name').value.trim(), phone = fullPhone('reg-phone');
+  setBusy(e.target, true);
+  const { data, error } = await sb.auth.signUp({ email, password:document.getElementById('reg-pass').value, options:{ data:{ name, phone } } });
+  setBusy(e.target, false);
+  if (error) return showErr(err, authErrText(error));
+  err.classList.add('hidden');
+  if (!data.session) {
+    closeModal('auth-modal'); switchAuthTab('login');
+    return toast('Ми надіслали лист на ' + email + '. Підтвердіть email і увійдіть.', 'info');
+  }
+  await loadProfile(); await afterAuth();
+  toast('Вітаємо, ' + (name || email) + '!', 'ok');
+}
+async function handleLogin(e) {
+  e.preventDefault();
+  const err = document.getElementById('login-error');
+  if (!sb) return showErr(err, DB_OFF_MSG);
+  setBusy(e.target, true);
+  const { error } = await sb.auth.signInWithPassword({ email:document.getElementById('login-email').value.trim().toLowerCase(), password:document.getElementById('login-pass').value });
+  const p = error ? null : await loadProfile();
+  setBusy(e.target, false);
+  if (error) return showErr(err, authErrText(error));
+  if (p === 'blocked') return showErr(err, 'Акаунт заблоковано. Зверніться до підтримки.');
+  err.classList.add('hidden'); await afterAuth();
+  toast('З поверненням, ' + (currentUser.name || currentUser.email), 'ok');
+}
+async function logout() {
+  if (sb) await sb.auth.signOut();
+  currentUser = null; orders = []; pendingCheckout = false; adm.loaded = {};
+  checkAuth(); switchTab('tours'); toast('Ви вийшли з акаунта', 'info');
+}
+async function applyPromo() {
+  const code = document.getElementById('promo-input').value.trim().toUpperCase();
+  promo = null;
+  if (!code) { updateCartUI(); return toast('Введіть промокод', 'err'); }
+  if (!sb) { updateCartUI(); return toast(DB_OFF_MSG, 'err'); }
+  const { data, error } = await sb.rpc('check_promo', { p_code:code });
+  if (!error && data) { promo = { code:data.code, off:data.off != null ? +data.off : 0, flat:data.flat || 0, name:data.name || data.code }; toast('Промокод застосовано', 'ok'); }
+  else toast('Такого промокоду немає', 'err');
+  updateCartUI();
+}
+async function checkoutFinish(e) {
+  e.preventDefault();
+  if (!sb) return toast(DB_OFF_MSG, 'err');
+  if (!currentUser) { toast('Сесія завершилась — увійдіть ще раз', 'err'); closeModal('checkout-modal'); return openModal('auth-modal'); }
+  setBusy(e.target, true);
+  const { data, error } = await sb.rpc('place_order', {
+    p_items: cart.map(it => ({ id:it.id, nights:it.nights, people:it.people, kids:it.kids || 0, city:it.city || '', date:it.date || '' })),
+    p_name: document.getElementById('co-name').value, p_phone: fullPhone('co-phone'), p_email: document.getElementById('co-email').value,
+    p_note: document.getElementById('co-note').value, p_pay: document.querySelector('input[name=pay]:checked').value, p_promo: promo ? promo.code : null
+  });
+  setBusy(e.target, false);
+  if (error) return toast('Не вдалося оформити: ' + error.message, 'err');
+  const order = orderFromDb(data);
+  orders.unshift(order); adm.loaded.orders = false;
+  cart = []; promo = null; LS.set('cart', cart); updateCartUI(); updateBadges(); renderAccount();
+  document.getElementById('co-order-id').textContent = order.id;
+  coStep(3);
+  toast('Замовлення ' + order.id + ' створено', 'ok');
+}
+let reviewsCache = {};
+async function loadReviews(id) {
+  const { data } = await sb.from('reviews').select('name,rate,txt').eq('tour_id', id).order('created_at', { ascending:false }).limit(50);
+  reviewsCache[id] = (data || []).map(r => ({ n:r.name, r:r.rate, txt:r.txt }));
+}
+async function addReview(e, id) {
+  e.preventDefault();
+  if (!sb) return toast(DB_OFF_MSG, 'err');
+  const rate = +document.getElementById('rev-rate').value;
+  if (!rate || rate < 1 || rate > 10) return toast('Поставте оцінку від 1 до 10', 'err');
+  const r = { n:document.getElementById('rev-name').value.trim(), r:Math.round(rate), txt:document.getElementById('rev-text').value.trim() };
+  setBusy(e.target, true);
+  const { error } = await sb.from('reviews').insert({ tour_id:id, name:r.n, rate:r.r, txt:r.txt });
+  setBusy(e.target, false);
+  if (error) return toast('Не вдалося зберегти відгук', 'err');
+  reviewsCache[id] = [r].concat(reviewsCache[id] || []); adm.loaded.reviews = false;
+  setTourTab('rev'); toast('Дякуємо за відгук', 'ok');
+}
+
+/* =========================================================
+   АДМІН-ПАНЕЛЬ (дані з бази Supabase)
+   Права адміністратора перевіряє сама база (RLS): навіть якщо
+   хтось відкриє панель у браузері, змінити дані без ролі admin не вийде.
+   Призначити адміна: таблиця profiles → role = 'admin'.
+   ========================================================= */
+const ORDER_STATUSES = ['Очікує підтвердження', 'Підтверджено', 'Оплачено', 'Завершено', 'Скасовано'];
+const STATUS_CLS = { 'Очікує підтвердження':'bg-amber-50 text-amber-700', 'Підтверджено':'bg-sky-50 text-sky-700', 'Оплачено':'bg-emerald-50 text-emerald-700', 'Завершено':'bg-gray-100 text-gray-700', 'Скасовано':'bg-rose-50 text-rose-700' };
+const PAY_NAMES = { prepay:'Передоплата 20%', full:'Повна оплата', office:'В офісі' };
+const ADM_NEEDS = { dash:['orders','users'], orders:['orders','users'], tours:[], users:['users','orders'], promos:['promos'], reviews:['reviews'], settings:[] };
+const DEFAULT_PROMOS = [
+  { code:'SUMMER10', off:0.10, flat:null, name:'SUMMER10 −10%' },
+  { code:'ORIENTEER5', off:0.05, flat:null, name:'ORIENTEER5 −5%' },
+  { code:'FIRST1000', off:null, flat:1000, name:'FIRST1000 −1 000 ₴' }
+];
+let admTab = 'dash', admOrderQ = '', admOrderSt = 'all', admTourQ = '', admEditId = null;
+const adm = { orders:[], users:[], promos:[], reviews:[], loaded:{} };
+
+function isAdmin() { return !!(currentUser && currentUser.role === 'admin' && !currentUser.blocked); }
+function updateAdminNav() {
+  const b = document.getElementById('tab-admin'); if (!b) return;
+  const ok = isAdmin();
+  b.style.display = ok ? '' : 'none';
+  if (!ok && !document.getElementById('content-admin').classList.contains('hidden')) switchTab('tours');
+}
+function openStaffLogin() {
+  if (isAdmin()) return switchTab('admin');
+  document.getElementById('staff-error').classList.add('hidden');
+  openModal('staff-modal');
+  setTimeout(() => document.getElementById('staff-email').focus(), 50);
+}
+async function handleStaffLogin(e) {
+  e.preventDefault();
+  const err = document.getElementById('staff-error');
+  if (!sb) return showErr(err, DB_OFF_MSG);
+  setBusy(e.target, true);
+  const { error } = await sb.auth.signInWithPassword({ email:document.getElementById('staff-email').value.trim().toLowerCase(), password:document.getElementById('staff-pass').value });
+  const p = error ? null : await loadProfile();
+  if (!error && p && p !== 'blocked' && !isAdmin()) { await sb.auth.signOut(); currentUser = null; }
+  setBusy(e.target, false);
+  if (error || !isAdmin()) { checkAuth(); return showErr(err, error && !/invalid login/i.test(error.message) ? authErrText(error) : 'Невірні дані або немає прав адміністратора.'); }
+  e.target.reset(); closeModal('staff-modal'); adm.loaded = {};
+  await loadTours(); await loadOrders(); checkAuth(); switchTab('admin');
+  toast('Вхід в адмін-панель: ' + (currentUser.name || currentUser.email), 'ok');
+}
+
+async function admLoad(what) {
+  const q = {
+    orders: () => sb.from('orders').select('*').order('created_at', { ascending:false }).limit(1000),
+    users: () => sb.from('profiles').select('*').order('created_at'),
+    promos: () => sb.from('promos').select('*').order('code'),
+    reviews: () => sb.from('reviews').select('*').order('created_at', { ascending:false }).limit(300)
+  }[what]();
+  const { data, error } = await q;
+  if (error) { toast('Помилка бази: ' + error.message, 'err'); return; }
+  adm[what] = what === 'orders' ? data.map(orderFromDb) : data;
+  adm.loaded[what] = true;
+}
+function admEmail(uid) { const u = adm.users.find(x => x.id === uid); return u ? u.email : uid; }
+
+function admBtn(id, label, icon) {
+  const on = admTab === id;
+  return `<button onclick="admSetTab('${id}')" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${on ? 'bg-sky-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:border-sky-500'}"><i class="fa-solid ${icon}"></i>${label}</button>`;
+}
+function admSetTab(t) { admTab = t; renderAdmin(); }
+const admCard = (inner, cls = '') => `<div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 ${cls}">${inner}</div>`;
+const admInput = 'px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-sky-500';
+
+async function renderAdmin(force) {
+  const box = document.getElementById('admin-body'); if (!box) return;
+  if (!isAdmin() || !sb) {
+    box.innerHTML = admCard(`<div class="p-6 text-center"><i class="fa-solid fa-lock text-3xl text-gray-300"></i>
+      <p class="mt-3 font-bold text-gray-700">${sb ? 'Доступ лише для адміністратора' : DB_OFF_MSG}</p></div>`);
+    return;
+  }
+  const header = `
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+      <h1 class="text-xl font-black text-gray-900"><i class="fa-solid fa-gauge-high text-sky-600 mr-2"></i>Адмін-панель</h1>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar">
+        ${admBtn('dash','Огляд','fa-chart-pie')}${admBtn('orders','Замовлення','fa-receipt')}${admBtn('tours','Тури','fa-hotel')}
+        ${admBtn('users','Користувачі','fa-users')}${admBtn('promos','Промокоди','fa-ticket')}${admBtn('reviews','Відгуки','fa-comments')}
+        ${admBtn('settings','Налаштування','fa-gear')}
+        <button onclick="admReload()" title="Оновити з бази" class="px-3 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-600 hover:border-sky-500"><i class="fa-solid fa-rotate"></i></button>
+      </div>
+    </div>`;
+  const need = ADM_NEEDS[admTab].filter(w => force || !adm.loaded[w]);
+  if (need.length) {
+    box.innerHTML = header + admCard('<p class="text-sm text-gray-400 text-center py-8"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Завантаження з бази…</p>');
+    await Promise.all(need.map(admLoad));
+  }
+  const views = { dash:admDash, orders:admOrders, tours:admTours, users:admUsers, promos:admPromos, reviews:admReviews, settings:admSettings };
+  box.innerHTML = header + `<div id="adm-view">${views[admTab]()}</div>`;
+}
+async function admReload() { adm.loaded = {}; await loadTours(); await renderAdmin(true); toast('Дані оновлено', 'info'); }
+
+/* ---- Огляд ---- */
+function admDash() {
+  const orders = adm.orders;
+  const live = orders.filter(o => o.status !== 'Скасовано');
+  const revenue = live.reduce((s, o) => s + (o.total || 0), 0);
+  const paid = live.reduce((s, o) => s + (o.paidNow || 0), 0);
+  const kpi = (label, val, icon, c) => admCard(`<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl ${c} flex items-center justify-center"><i class="fa-solid ${icon}"></i></div>
+    <div><p class="text-[11px] text-gray-400 font-semibold">${label}</p><p class="text-lg font-black text-gray-900">${val}</p></div></div>`);
+  const byStatus = ORDER_STATUSES.map(s => [s, orders.filter(o => o.status === s).length]);
+  const maxS = Math.max(1, ...byStatus.map(x => x[1]));
+  const top = {};
+  live.forEach(o => o.items.forEach(i => { top[i.title] = top[i.title] || { n:0, sum:0 }; top[i.title].n++; top[i.title].sum += i.sum; }));
+  const topList = Object.entries(top).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+  return `
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      ${kpi('Замовлень', orders.length, 'fa-receipt', 'bg-sky-50 text-sky-600')}
+      ${kpi('Виручка (без скасованих)', money(revenue), 'fa-sack-dollar', 'bg-emerald-50 text-emerald-600')}
+      ${kpi('Отримано передоплат', money(paid), 'fa-credit-card', 'bg-amber-50 text-amber-600')}
+      ${kpi('Користувачів', adm.users.length, 'fa-users', 'bg-rose-50 text-rose-600')}
+    </div>
+    <div class="grid md:grid-cols-2 gap-3 mt-3">
+      ${admCard(`<p class="font-bold text-sm text-gray-900 mb-3">Замовлення за статусом</p>
+        ${byStatus.map(([s, n]) => `<div class="flex items-center gap-2 text-xs mb-2"><span class="w-40 text-gray-600">${s}</span>
+          <div class="flex-1 bg-gray-100 rounded-full h-2"><div class="bg-sky-600 h-2 rounded-full" style="width:${n / maxS * 100}%"></div></div>
+          <span class="w-6 text-right font-bold text-gray-800">${n}</span></div>`).join('')}`)}
+      ${admCard(`<p class="font-bold text-sm text-gray-900 mb-3">Топ турів за бронюваннями</p>
+        ${topList.length ? topList.map(([t, v], i) => `<div class="flex justify-between text-xs py-1.5 border-b border-gray-100 last:border-0">
+          <span class="text-gray-700"><b>${i + 1}.</b> ${esc(t)}</span><span class="text-gray-500">${v.n} × · <b class="text-gray-800">${money(v.sum)}</b></span></div>`).join('')
+        : '<p class="text-xs text-gray-400">Поки немає бронювань</p>'}`)}
+    </div>
+    <div class="grid md:grid-cols-3 gap-3 mt-3">
+      ${kpi('Середній чек', money(live.length ? revenue / live.length : 0), 'fa-scale-balanced', 'bg-gray-100 text-gray-600')}
+      ${kpi('Активних турів', toursData.filter(t => !t.hidden).length + ' / ' + toursData.length, 'fa-hotel', 'bg-sky-50 text-sky-600')}
+      ${kpi('Гарячих зараз', toursData.filter(t => t.hot && !t.hidden).length, 'fa-fire', 'bg-rose-50 text-rose-600')}
+    </div>`;
+}
+
+/* ---- Замовлення ---- */
+function admOrders() {
+  const q = admOrderQ.toLowerCase();
+  const list = adm.orders.filter(o => (admOrderSt === 'all' || o.status === admOrderSt) &&
+    (!q || [o.id, o.name, o.email, o.phone, admEmail(o.userId)].some(v => String(v || '').toLowerCase().includes(q))));
+  return `
+    <div class="flex flex-wrap gap-2 mb-3">
+      <input value="${esc(admOrderQ)}" oninput="admOrderQ=this.value;admRefresh(this)" id="adm-oq" placeholder="Пошук: номер, ім'я, email, телефон" class="${admInput} flex-1 min-w-[200px]">
+      <select onchange="admOrderSt=this.value;renderAdmin()" class="${admInput}">
+        <option value="all">Усі статуси</option>${ORDER_STATUSES.map(s => `<option ${s === admOrderSt ? 'selected' : ''}>${s}</option>`).join('')}
+      </select>
+      <button onclick="admExportCsv()" class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-file-csv mr-1"></i>CSV</button>
+    </div>
+    ${list.length ? `<div class="space-y-2">${list.map(o => admCard(`
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="font-bold text-sm text-gray-900">${esc(o.id)} <span class="text-[11px] font-normal text-gray-400">· ${new Date(o.createdAt).toLocaleString('uk-UA')}</span></p>
+          <p class="text-xs text-gray-600 mt-0.5"><i class="fa-regular fa-user mr-1"></i>${esc(o.name)} · ${esc(o.phone)} · ${esc(o.email)}</p>
+          <p class="text-[11px] text-gray-400">Акаунт: ${esc(admEmail(o.userId))} · Оплата: ${esc(PAY_NAMES[o.pay] || o.pay)}${o.promoCode ? ' · Промокод: ' + esc(o.promoCode) : ''}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select onchange="admOrderStatus('${esc(o.id)}', this.value)" class="${admInput} ${STATUS_CLS[o.status] || ''} font-bold">
+            ${ORDER_STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <button onclick="admOrderDelete('${esc(o.id)}')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+      <ul class="mt-2 space-y-1 text-xs text-gray-600">${o.items.map(i => `<li>• ${esc(i.title)} — ${esc(i.where)}, ${i.nights} ноч., ${i.people} дор.${i.kids ? ' + ' + i.kids + ' діт.' : ''}${i.city ? ', виліт ' + esc(i.city) : ''}${i.depart ? ' ' + fmtDate(i.depart) : ''} — <b>${money(i.sum)}</b></li>`).join('')}</ul>
+      ${o.note ? `<p class="text-[11px] text-gray-500 mt-1"><i class="fa-regular fa-comment mr-1"></i>${esc(o.note)}</p>` : ''}
+      <p class="text-sm font-black text-sky-600 mt-2">${money(o.total)} <span class="text-[11px] font-semibold text-gray-400">сплачено ${money(o.paidNow || 0)}</span></p>`)).join('')}</div>`
+    : admCard('<p class="text-sm text-gray-400 text-center py-6">Замовлень не знайдено</p>')}`;
+}
+function admRefresh(input) {
+  const id = input.id, pos = input.selectionStart;
+  renderAdmin();
+  const el = document.getElementById(id); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+}
+async function admOrderStatus(id, status) {
+  const { data, error } = await sb.from('orders').update({ status }).eq('id', id).select();
+  if (error || !data.length) { toast('Не вдалося змінити статус', 'err'); return renderAdmin(); }
+  const o = adm.orders.find(x => x.id === id); if (o) o.status = status;
+  const mine = orders.find(x => x.id === id); if (mine) { mine.status = status; renderAccount(); }
+  toast('Статус оновлено', 'ok'); renderAdmin();
+}
+async function admOrderDelete(id) {
+  if (!confirm('Видалити замовлення ' + id + '?')) return;
+  const { error } = await sb.from('orders').delete().eq('id', id);
+  if (error) return toast('Не вдалося видалити', 'err');
+  adm.orders = adm.orders.filter(o => o.id !== id); orders = orders.filter(o => o.id !== id);
+  renderAccount(); renderAdmin(); toast('Замовлення видалено', 'info');
+}
+function admExportCsv() {
+  const rows = [['Номер','Дата','Акаунт','Клієнт','Телефон','Email','Тури','Сума','Сплачено','Оплата','Статус']];
+  adm.orders.forEach(o => rows.push([o.id, new Date(o.createdAt).toLocaleString('uk-UA'), admEmail(o.userId), o.name, o.phone, o.email, o.items.map(i => i.title).join('; '), o.total, o.paidNow || 0, PAY_NAMES[o.pay] || o.pay, o.status]));
+  admDownload('orders-' + localISODate(new Date()) + '.csv', '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv;charset=utf-8');
+}
+function admDownload(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+}
+
+/* ---- Тури ---- */
+function admTours() {
+  const q = admTourQ.toLowerCase();
+  const list = BASE_TOURS.filter(t => !q || (t.title + ' ' + t.resort).toLowerCase().includes(q));
+  return `
+    <div class="flex flex-wrap gap-2 mb-3">
+      <input id="adm-tq" value="${esc(admTourQ)}" oninput="admTourQ=this.value;admRefresh(this)" placeholder="Пошук готелю або курорту" class="${admInput} flex-1 min-w-[200px]">
+      <button onclick="admEditTour(null)" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i>Новий тур</button>
+    </div>
+    ${admCard(`<div class="overflow-x-auto"><table class="w-full text-xs">
+      <thead><tr class="text-left text-gray-400 border-b border-gray-100">
+        <th class="py-2 pr-2">ID</th><th class="pr-2">Готель</th><th class="pr-2">Курорт</th><th class="pr-2">★</th>
+        <th class="pr-2">Ціна</th><th class="pr-2">Стара</th><th class="pr-2">Гаряча</th><th class="pr-2">На сайті</th><th></th></tr></thead>
+      <tbody>${list.map(t => `<tr class="border-b border-gray-100 last:border-0 ${t.hidden ? 'opacity-50' : ''}">
+        <td class="py-2 pr-2 text-gray-400">${t.id}</td>
+        <td class="pr-2 font-bold text-gray-900">${esc(t.title)}${t.hot && t.hotUntil ? `<span class="block text-[10px] font-semibold text-rose-500">до ${new Date(t.hotUntil).toLocaleString('uk-UA', { dateStyle:'short', timeStyle:'short' })}</span>` : ''}</td>
+        <td class="pr-2 text-gray-600">${esc(t.resort)}, ${esc((COUNTRIES.find(c => c.id === t.country) || {}).name || '')}</td>
+        <td class="pr-2">${t.stars}</td>
+        <td class="pr-2"><input type="number" value="${t.price}" min="1000" step="500" onchange="admQuick(${t.id},'price',+this.value)" class="${admInput} w-24 !py-1"></td>
+        <td class="pr-2"><input type="number" value="${t.oldPrice || 0}" min="0" step="500" onchange="admQuick(${t.id},'old_price',+this.value)" class="${admInput} w-24 !py-1"></td>
+        <td class="pr-2"><input type="checkbox" ${t.hot ? 'checked' : ''} onchange="admQuick(${t.id},'hot',this.checked)" class="accent-rose-500 w-4 h-4"></td>
+        <td class="pr-2"><input type="checkbox" ${!t.hidden ? 'checked' : ''} onchange="admQuick(${t.id},'hidden',!this.checked)" class="accent-sky-600 w-4 h-4"></td>
+        <td class="whitespace-nowrap text-right">
+          <button onclick="admEditTour(${t.id})" class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600" title="Редагувати"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="admDeleteTour(${t.id})" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+        </td></tr>`).join('')}</tbody></table></div>`)}
+    <p class="text-[11px] text-gray-400 mt-2">Ціна — за 1 туриста / 10 ночей. «Стара ціна» показується перекресленою і діє, коли гаряча пропозиція завершилась. Сховані тури не видно в каталозі.</p>`;
+}
+function applyTourRow(row) {
+  const t = tourFromDb(row), i = BASE_TOURS.findIndex(x => x.id === t.id);
+  if (i >= 0) BASE_TOURS[i] = t; else BASE_TOURS.push(t);
+  BASE_TOURS.sort((a, b) => a.id - b.id);
+  hydrateTours(); setHeroStats(); renderAll();
+}
+async function admQuick(id, col, val) {
+  const patch = { [col]:val };
+  if (col === 'hot') patch.hot_until = val ? new Date(Date.now() + 48 * 3600e3).toISOString() : null;
+  const { data, error } = await sb.from('tours').update(patch).eq('id', id).select().single();
+  if (error) { toast('Помилка: ' + error.message, 'err'); return renderAdmin(); }
+  applyTourRow(data); toast('Збережено: ' + data.title, 'ok');
+  if (col === 'hidden' || col === 'hot') renderAdmin();
+}
+async function admDeleteTour(id) {
+  const t = BASE_TOURS.find(x => x.id === id);
+  if (!t || !confirm('Видалити тур «' + t.title + '»? Відгуки до нього теж видаляться. Старі замовлення залишаться.')) return;
+  const { error } = await sb.from('tours').delete().eq('id', id);
+  if (error) return toast('Помилка: ' + error.message, 'err');
+  BASE_TOURS.splice(BASE_TOURS.indexOf(t), 1);
+  cart = cart.filter(i => i.id !== id); favorites = favorites.filter(x => x !== id); compare = compare.filter(x => x !== id);
+  LS.set('cart', cart); LS.set('fav', favorites); LS.set('cmp', compare); updateBadges();
+  hydrateTours(); setHeroStats(); renderAll(); renderAdmin(); toast('Тур видалено', 'info');
+}
+function toLocalInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+function admEditTour(id) {
+  admEditId = id;
+  const t = id == null ? { title:'', country:'turkey', resort:'', stars:5, price:25000, oldPrice:0, rating:9, reviews:0, meal:'AI', line:1, toSea:100, amen:[], hot:false, hotUntil:null, hidden:false, desc:'', customImg:'' }
+                       : BASE_TOURS.find(x => x.id === id);
+  const f = document.getElementById('adm-tour-form');
+  document.getElementById('adm-tour-title').textContent = id == null ? 'Новий тур' : 'Редагувати тур #' + id;
+  f.innerHTML = `
+    <label class="col-span-2 text-[11px] font-semibold text-gray-500">Назва готелю<input name="title" required value="${esc(t.title)}" class="${admInput} w-full mt-1"></label>
+    <label class="text-[11px] font-semibold text-gray-500">Країна<select name="country" onchange="admFillResorts(this.value)" class="${admInput} w-full mt-1">${COUNTRIES.map(c => `<option value="${c.id}" ${c.id === t.country ? 'selected' : ''}>${c.name}</option>`).join('')}</select></label>
+    <label class="text-[11px] font-semibold text-gray-500">Курорт<select name="resort" id="adm-resort" class="${admInput} w-full mt-1"></select></label>
+    <label class="text-[11px] font-semibold text-gray-500">Зірки<select name="stars" class="${admInput} w-full mt-1">${[3,4,5].map(n => `<option ${n === t.stars ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="text-[11px] font-semibold text-gray-500">Харчування<select name="meal" class="${admInput} w-full mt-1">${Object.entries(MEALS).map(([k, v]) => `<option value="${k}" ${k === t.meal ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    <label class="text-[11px] font-semibold text-gray-500">Ціна, ₴ (1 ос. / 10 ноч.)<input name="price" type="number" min="1000" required value="${t.price}" class="${admInput} w-full mt-1"></label>
+    <label class="text-[11px] font-semibold text-gray-500">Стара ціна, ₴ (0 — без знижки)<input name="oldPrice" type="number" min="0" value="${t.oldPrice || 0}" class="${admInput} w-full mt-1"></label>
+    <label class="text-[11px] font-semibold text-gray-500">Рейтинг (0–10)<input name="rating" type="number" min="0" max="10" step="0.1" value="${t.rating}" class="${admInput} w-full mt-1"></label>
+    <label class="text-[11px] font-semibold text-gray-500">Кількість відгуків<input name="reviews" type="number" min="0" value="${t.reviews || 0}" class="${admInput} w-full mt-1"></label>
+    <label class="text-[11px] font-semibold text-gray-500">Лінія від моря<select name="line" class="${admInput} w-full mt-1">${[1,2,3].map(n => `<option ${n === t.line ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="text-[11px] font-semibold text-gray-500">До моря, м<input name="toSea" type="number" min="0" value="${t.toSea}" class="${admInput} w-full mt-1"></label>
+    <label class="col-span-2 text-[11px] font-semibold text-gray-500">Фото (URL, необов'язково)<input name="customImg" type="url" value="${esc(t.customImg || '')}" placeholder="https://..." class="${admInput} w-full mt-1"></label>
+    <div class="col-span-2"><p class="text-[11px] font-semibold text-gray-500 mb-1">Зручності</p><div class="flex flex-wrap gap-2">
+      ${Object.entries(AMENITIES).map(([k, v]) => `<label class="text-xs flex items-center gap-1.5 bg-gray-50 border border-gray-200 px-2 py-1 rounded-lg"><input type="checkbox" name="amen" value="${k}" ${t.amen.includes(k) ? 'checked' : ''} class="accent-sky-600">${v}</label>`).join('')}
+    </div></div>
+    <label class="col-span-2 text-[11px] font-semibold text-gray-500">Опис<textarea name="desc" rows="3" class="${admInput} w-full mt-1">${esc(t.desc || '')}</textarea></label>
+    <label class="text-xs flex items-center gap-2"><input type="checkbox" name="hot" ${t.hot ? 'checked' : ''} class="accent-rose-500 w-4 h-4">Гаряча пропозиція</label>
+    <label class="text-[11px] font-semibold text-gray-500">Гаряча до (порожньо — 48 год)<input name="hotUntil" type="datetime-local" value="${toLocalInput(t.hotUntil)}" class="${admInput} w-full mt-1"></label>
+    <label class="col-span-2 text-xs flex items-center gap-2"><input type="checkbox" name="hidden" ${t.hidden ? 'checked' : ''} class="accent-sky-600 w-4 h-4">Сховати з сайту</label>
+    <div class="col-span-2 flex gap-2 pt-2">
+      <button type="button" onclick="closeModal('adm-tour-modal')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold py-2.5 rounded-xl">Скасувати</button>
+      <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl">Зберегти</button>
+    </div>`;
+  admFillResorts(t.country, t.resort);
+  openModal('adm-tour-modal');
+}
+function admFillResorts(cid, sel) {
+  const c = COUNTRIES.find(x => x.id === cid);
+  document.getElementById('adm-resort').innerHTML = c.resorts.map(r => `<option ${r === sel ? 'selected' : ''}>${r}</option>`).join('');
+}
+async function admSaveTour(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const num = k => +fd.get(k) || 0;
+  const hot = fd.get('hot') === 'on', hu = fd.get('hotUntil');
+  const data = {
+    title:fd.get('title').trim(), country:fd.get('country'), resort:fd.get('resort'), stars:num('stars'), meal:fd.get('meal'),
+    price:num('price'), oldPrice:num('oldPrice') > num('price') ? num('oldPrice') : 0, rating:Math.min(10, num('rating')), reviews:num('reviews'),
+    line:num('line'), toSea:num('toSea'), customImg:(fd.get('customImg') || '').trim(), amen:fd.getAll('amen'),
+    desc:fd.get('desc').trim(), hot, hotUntil:hot && hu ? new Date(hu).toISOString() : null, hidden:fd.get('hidden') === 'on'
+  };
+  const old = admEditId != null ? BASE_TOURS.find(x => x.id === admEditId) : null;
+  const row = tourToDb({ popular:old ? old.popular : 50, ...data });
+  setBusy(e.target, true);
+  const res = old ? await sb.from('tours').update(row).eq('id', old.id).select().single()
+                  : await sb.from('tours').insert(row).select().single();
+  setBusy(e.target, false);
+  if (res.error) return toast('Помилка: ' + res.error.message, 'err');
+  applyTourRow(res.data); closeModal('adm-tour-modal'); renderAdmin();
+  toast('Тур збережено', 'ok');
+}
+
+/* ---- Користувачі ---- */
+function admUsers() {
+  const me = currentUser.id;
+  return admCard(`<div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead><tr class="text-left text-gray-400 border-b border-gray-100"><th class="py-2 pr-2">Ім'я</th><th class="pr-2">Email</th><th class="pr-2">Телефон</th><th class="pr-2">Замовлень</th><th class="pr-2">Роль</th><th class="pr-2">Статус</th><th></th></tr></thead>
+    <tbody>${adm.users.map(u => `<tr class="border-b border-gray-100 last:border-0">
+      <td class="py-2 pr-2 font-bold text-gray-900">${esc(u.name || '—')}${u.id === me ? ' <span class="text-[10px] text-sky-600">(ви)</span>' : ''}</td>
+      <td class="pr-2 text-gray-600">${esc(u.email || '')}</td><td class="pr-2 text-gray-600">${esc(u.phone || '—')}</td>
+      <td class="pr-2">${adm.orders.filter(o => o.userId === u.id).length}</td>
+      <td class="pr-2"><span class="px-2 py-0.5 rounded-lg font-bold ${u.role === 'admin' ? 'bg-sky-50 text-sky-700' : 'bg-gray-100 text-gray-600'}">${u.role === 'admin' ? 'Адмін' : 'Клієнт'}</span></td>
+      <td class="pr-2"><span class="px-2 py-0.5 rounded-lg font-bold ${u.blocked ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${u.blocked ? 'Заблоковано' : 'Активний'}</span></td>
+      <td class="whitespace-nowrap text-right">${u.id === me ? '' : `
+        <button onclick="admUser('${u.id}','role')" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 font-bold">${u.role === 'admin' ? 'Зняти адміна' : 'Зробити адміном'}</button>
+        <button onclick="admUser('${u.id}','block')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold">${u.blocked ? 'Розблокувати' : 'Заблокувати'}</button>`}</td>
+    </tr>`).join('')}</tbody></table></div>`) +
+    `<p class="text-[11px] text-gray-400 mt-2">Повністю видалити акаунт можна в Supabase → Authentication → Users. Заблокований користувач не зможе увійти й оформити замовлення.</p>`;
+}
+async function admUser(id, action) {
+  const u = adm.users.find(x => x.id === id); if (!u) return;
+  const patch = action === 'role' ? { role:u.role === 'admin' ? 'client' : 'admin' } : { blocked:!u.blocked };
+  const { data, error } = await sb.from('profiles').update(patch).eq('id', id).select();
+  if (error || !data.length) return toast('Не вдалося оновити користувача', 'err');
+  Object.assign(u, data[0]); renderAdmin(); toast('Користувача оновлено', 'ok');
+}
+
+/* ---- Промокоди ---- */
+function admPromos() {
+  return `<div class="grid md:grid-cols-2 gap-3">
+    ${admCard(`<p class="font-bold text-sm text-gray-900 mb-3">Промокоди</p>
+      ${adm.promos.map(p => `<div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 text-xs ${p.active ? '' : 'opacity-50'}">
+        <span><b class="text-gray-900">${esc(p.code)}</b> <span class="text-gray-500">— ${p.off ? Math.round(p.off * 100) + '%' : money(p.flat)}</span></span>
+        <span class="flex items-center gap-2">
+          <label class="flex items-center gap-1 text-gray-500"><input type="checkbox" ${p.active ? 'checked' : ''} onchange="admPromoActive('${esc(p.code)}', this.checked)" class="accent-sky-600">активний</label>
+          <button onclick="admDelPromo('${esc(p.code)}')" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600"><i class="fa-solid fa-trash"></i></button>
+        </span></div>`).join('') || '<p class="text-xs text-gray-400">Промокодів немає</p>'}`)}
+    ${admCard(`<p class="font-bold text-sm text-gray-900 mb-3">Додати промокод</p>
+      <form onsubmit="admAddPromo(event)" class="space-y-2">
+        <input name="code" required pattern="[A-Za-z0-9]{3,20}" placeholder="КОД (латиниця/цифри)" class="${admInput} w-full uppercase">
+        <div class="flex gap-2">
+          <select name="type" class="${admInput}"><option value="off">Відсоток, %</option><option value="flat">Сума, ₴</option></select>
+          <input name="val" type="number" min="1" required placeholder="Значення" class="${admInput} flex-1">
+        </div>
+        <button class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-xl">Додати</button>
+      </form>`)}
+  </div>`;
+}
+async function admAddPromo(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const code = fd.get('code').trim().toUpperCase(), v = +fd.get('val'), pct = fd.get('type') === 'off';
+  if (pct && v >= 100) return toast('Знижка має бути менше 100%', 'err');
+  const row = pct ? { code, off:v / 100, flat:null, name:`${code} −${v}%`, active:true } : { code, off:null, flat:v, name:`${code} −${v.toLocaleString('uk-UA')} ₴`, active:true };
+  const { error } = await sb.from('promos').upsert(row);
+  if (error) return toast('Помилка: ' + error.message, 'err');
+  await admLoad('promos'); renderAdmin(); toast('Промокод ' + code + ' збережено', 'ok');
+}
+async function admPromoActive(code, active) {
+  const { error } = await sb.from('promos').update({ active }).eq('code', code);
+  if (error) return toast('Помилка: ' + error.message, 'err');
+  await admLoad('promos'); renderAdmin();
+}
+async function admDelPromo(code) {
+  if (!confirm('Видалити промокод ' + code + '?')) return;
+  const { error } = await sb.from('promos').delete().eq('code', code);
+  if (error) return toast('Помилка: ' + error.message, 'err');
+  adm.promos = adm.promos.filter(p => p.code !== code); renderAdmin(); toast('Промокод видалено', 'info');
+}
+
+/* ---- Відгуки ---- */
+function admReviews() {
+  const title = id => (BASE_TOURS.find(t => t.id === id) || {}).title || ('Тур #' + id);
+  return adm.reviews.length ? `<div class="space-y-2">${adm.reviews.map(r => admCard(`
+    <div class="flex items-start justify-between gap-3">
+      <div class="text-xs">
+        <p class="font-bold text-gray-900">${esc(r.name)} <span class="text-amber-500">${r.rate}/10</span> <span class="font-normal text-gray-400">· ${esc(title(r.tour_id))} · ${new Date(r.created_at).toLocaleString('uk-UA')}</span></p>
+        <p class="text-gray-600 mt-1">${esc(r.txt)}</p>
+      </div>
+      <button onclick="admDelReview(${r.id})" class="w-7 h-7 shrink-0 rounded-lg bg-rose-50 text-rose-600" title="Видалити"><i class="fa-solid fa-trash"></i></button>
+    </div>`)).join('')}</div>` : admCard('<p class="text-sm text-gray-400 text-center py-6">Відгуків поки немає</p>');
+}
+async function admDelReview(id) {
+  if (!confirm('Видалити відгук?')) return;
+  const { error } = await sb.from('reviews').delete().eq('id', id);
+  if (error) return toast('Помилка: ' + error.message, 'err');
+  const r = adm.reviews.find(x => x.id === id);
+  adm.reviews = adm.reviews.filter(x => x.id !== id);
+  if (r) delete reviewsCache[r.tour_id];
+  renderAdmin(); toast('Відгук видалено', 'info');
+}
+
+/* ---- Налаштування ---- */
+function admSettings() {
+  return `<div class="grid md:grid-cols-2 gap-3">
+    ${admCard(`<p class="font-bold text-sm text-gray-900">Підключення до бази</p>
+      <p class="text-xs text-gray-500 mt-1 break-all">${esc(SUPABASE_URL)}</p>
+      <p class="text-xs mt-2"><span class="px-2 py-0.5 rounded-lg font-bold bg-emerald-50 text-emerald-700">Підключено</span></p>`)}
+    ${admCard(`<p class="font-bold text-sm text-gray-900">Резервна копія</p>
+      <p class="text-xs text-gray-500 mt-1">Завантажити тури, замовлення, користувачів, промокоди й відгуки з бази у JSON.</p>
+      <button onclick="admBackup()" class="mt-3 bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-download mr-1"></i>Завантажити</button>`)}
+    ${admCard(`<p class="font-bold text-sm text-gray-900">Стандартні тури</p>
+      <p class="text-xs text-gray-500 mt-1">Повернути 20 стандартних турів до початкових цін і описів. Додані вами тури залишаться.</p>
+      <button onclick="admReset('tours')" class="mt-3 bg-amber-50 text-amber-700 text-xs font-bold px-3 py-2 rounded-xl">Відновити тури</button>`)}
+    ${admCard(`<p class="font-bold text-sm text-gray-900">Стандартні промокоди</p>
+      <p class="text-xs text-gray-500 mt-1">Відновити SUMMER10, ORIENTEER5, FIRST1000. Інші коди не зміняться.</p>
+      <button onclick="admReset('promos')" class="mt-3 bg-amber-50 text-amber-700 text-xs font-bold px-3 py-2 rounded-xl">Відновити промокоди</button>`)}
+  </div>`;
+}
+async function admReset(what) {
+  if (!confirm('Точно відновити?')) return;
+  let res;
+  if (what === 'tours') {
+    res = await sb.from('tours').upsert(TOUR_DEFAULTS.map((t, i) => ({ id:t.id, ...tourToDb({ ...t, hidden:false,
+      hotUntil:t.hot ? new Date(Date.now() + (6 + (i % 5) * 9) * 3600e3).toISOString() : null }) })));
+    if (!res.error) await loadTours();
+  } else {
+    res = await sb.from('promos').upsert(DEFAULT_PROMOS.map(p => ({ ...p, active:true })));
+    if (!res.error) await admLoad('promos');
+  }
+  if (res.error) return toast('Помилка: ' + res.error.message, 'err');
+  renderAdmin(); toast('Відновлено', 'ok');
+}
+async function admBackup() {
+  await Promise.all(['orders', 'users', 'promos', 'reviews'].map(admLoad));
+  const data = { exportedAt:new Date().toISOString(), tours:BASE_TOURS, orders:adm.orders, profiles:adm.users, promos:adm.promos, reviews:adm.reviews };
+  admDownload('orienteer-backup-' + localISODate(new Date()) + '.json', JSON.stringify(data, null, 2), 'application/json');
+}
+
+/* ---------- Весняні пелюстки, вітер і дрібні «механіки» (лише декор) ---------- */
+(function(){
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let enabled = true; try{ enabled = localStorage.getItem('ot_petals') !== 'off'; }catch(e){}
+  let api = { burst(){}, setOn(){} };
+  try{
+    const cv = document.getElementById('petals');
+    if (cv && !reduce){
+      const ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const resize = () => { W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); };
+      resize(); addEventListener('resize', resize);
+      const COLORS = [['#fbd1da','#f1a3b6'],['#fde3e8','#f4b9c4'],['#fff1c9','#e9c36a'],['#e3ecc0','#b9cf86']];
+      const N = innerWidth < 640 ? 14 : 26;
+      const pick = (pink) => pink ? COLORS[(Math.random()*2)|0] : COLORS[(Math.random()*COLORS.length)|0];
+      const mk = (initial) => {
+        const c = pick(), linden = c[1] === '#b9cf86' || c[1] === '#e9c36a';
+        return { x: initial ? Math.random()*W : -30 - Math.random()*120, y: initial ? Math.random()*H : -20 - Math.random()*H*.4,
+          s: (linden ? 5 : 7) + Math.random()*7, vy: .35 + Math.random()*.7, vx: .5 + Math.random()*.9,
+          ph: Math.random()*6.28, sw: .6 + Math.random()*1.2, rot: Math.random()*6.28, vr: (Math.random()-.5)*.03, c, linden, a: .55 + Math.random()*.4 };
+      };
+      const P = Array.from({length:N}, () => mk(true)), B = [];
+      const isDark = () => document.documentElement.classList.contains('dark');
+      const FN = innerWidth < 640 ? 12 : 22;
+      const F = Array.from({length:FN}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, ph: Math.random()*6.28, sp: .25 + Math.random()*.5, r: 1.6 + Math.random()*2.2, a: Math.random()*6.28 }));
+      function firefly(f, t){
+        const k = .5 + .5*Math.sin(t*1.6 + f.ph), rad = f.r*(5 + 5*k);
+        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
+        g.addColorStop(0, 'rgba(255,246,170,' + (.9*k + .1) + ')'); g.addColorStop(.35, 'rgba(210,240,140,' + (.35*k) + ')'); g.addColorStop(1, 'rgba(210,240,140,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, 6.2832); ctx.fill();
+      }
+      function sparkle(q){
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.globalAlpha = q.a; ctx.fillStyle = q.c[0]; ctx.shadowColor = q.c[1]; ctx.shadowBlur = 10;
+        const s = q.s*.8; ctx.beginPath(); ctx.moveTo(0,-s); ctx.quadraticCurveTo(0,0,s,0); ctx.quadraticCurveTo(0,0,0,s); ctx.quadraticCurveTo(0,0,-s,0); ctx.quadraticCurveTo(0,0,0,-s); ctx.fill(); ctx.restore();
+      }
+      function petal(p){
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = p.a;
+        const g = ctx.createLinearGradient(0,-p.s,0,p.s); g.addColorStop(0,p.c[0]); g.addColorStop(1,p.c[1]); ctx.fillStyle = g;
+        ctx.beginPath();
+        if (p.linden){ ctx.moveTo(0,p.s); ctx.bezierCurveTo(p.s*1.1,p.s*.3,p.s*.8,-p.s*.9,0,-p.s*.4); ctx.bezierCurveTo(-p.s*.8,-p.s*.9,-p.s*1.1,p.s*.3,0,p.s); }
+        else { ctx.moveTo(0,-p.s); ctx.bezierCurveTo(p.s*.9,-p.s*.5,p.s*.8,p.s*.6,0,p.s); ctx.bezierCurveTo(-p.s*.8,p.s*.6,-p.s*.9,-p.s*.5,0,-p.s); }
+        ctx.fill(); ctx.restore();
+      }
+      /* вітер від руху курсора */
+      let wind = 0, lastX = null;
+      addEventListener('mousemove', e => { if (lastX !== null) wind = Math.max(-6, Math.min(6, wind + (e.clientX - lastX)*.03)); lastX = e.clientX; }, {passive:true});
+      let t = 0, run = true;
+      function frame(){
+        if (!run) return; t += .016; ctx.clearRect(0,0,W,H);
+        const dk = isDark(); wind *= (dk ? 1 : 1);
+        if (enabled && dk){
+          wind *= .96;
+          for (const f of F){
+            f.a += (Math.random()-.5)*.25; f.x += Math.cos(f.a)*f.sp + wind*.4; f.y += Math.sin(f.a)*f.sp*.7 - .05;
+            if (f.x < -20) f.x = W + 10; if (f.x > W + 20) f.x = -10; if (f.y < -20) f.y = H + 10; if (f.y > H + 20) f.y = -10;
+            firefly(f, t);
+          }
+        } else if (enabled){
+          const gust = 1 + .6*Math.sin(t*.35); wind *= .96;
+          for (const p of P){
+            p.x += (p.vx*gust) + wind + Math.sin(t*p.sw + p.ph)*.6; p.y += p.vy + Math.abs(wind)*.15; p.rot += p.vr + Math.sin(t+p.ph)*.004;
+            if (p.y > H + 30 || p.x > W + 40 || p.x < -80){ Object.assign(p, mk(false)); if (Math.random() < .5){ p.x = Math.random()*W; p.y = -20; } }
+            petal(p);
+          }
+        }
+        for (let i = B.length - 1; i >= 0; i--){
+          const q = B[i]; q.vy += .06; q.vx *= .985; q.x += q.vx + wind*.5; q.y += q.vy; q.rot += q.vr; q.life -= .012; q.a = Math.max(0, Math.min(.95, q.life));
+          if (q.life <= 0 || q.y > H + 40){ B.splice(i,1); continue; } q.sp ? sparkle(q) : petal(q);
+        }
+        requestAnimationFrame(frame);
+      }
+      document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) requestAnimationFrame(frame); });
+      requestAnimationFrame(frame);
+      api = {
+        burst(x, y, n){ const dk = isDark(); for (let i = 0; i < n; i++){ const c = dk ? [['#fff6c2','#f3dc9a'],['#dfe8ff','#9fb4ff'],['#c9fff5','#79e3da']][(Math.random()*3)|0] : pick(true), a = Math.random()*6.28, v = 1.5 + Math.random()*3.5;
+          B.push({ x, y, s: 5 + Math.random()*6, vx: Math.cos(a)*v + 1, vy: Math.sin(a)*v - 2, ph: 0, sw: 0, rot: Math.random()*6.28, vr: (Math.random()-.5)*.2, c, linden: false, sp: dk, a: .9, life: 1 + Math.random()*.6 }); } },
+        setOn(v){ enabled = v; }
+      };
+      window.__burstAt = (x, y, n) => api.burst(x, y, n);
+    }
+  }catch(e){}
+
+  /* кнопка «вітер» — вмикає/вимикає пелюстки */
+  window.toggleWind = function(){
+    enabled = !enabled; api.setOn(enabled);
+    try{ localStorage.setItem('ot_petals', enabled ? 'on' : 'off'); }catch(e){}
+    const b = document.getElementById('wind-toggle'); if (b) b.classList.toggle('off', !enabled);
+    if (enabled) api.burst(60, innerHeight - 40, 10);
+  };
+  { const b = document.getElementById('wind-toggle'); if (b) b.classList.toggle('off', !enabled); }
+
+  /* пелюстковий салют: клік по «серденьку» та по герою */
+  document.addEventListener('click', e => {
+    const fav = e.target.closest && e.target.closest('button[title="В обране"]');
+    if (fav) { api.burst(e.clientX, e.clientY, 16); return; }
+    const hero = e.target.closest && e.target.closest('#content-tours > section.relative');
+    if (hero && !e.target.closest('form, button, a, select, input, label')) api.burst(e.clientX, e.clientY, 22);
+  }, true);
+
+  /* сонячна пляма в герої йде за курсором */
+  const hero = document.querySelector('#content-tours > section.relative'), veil = document.querySelector('.hero-veil');
+  if (hero && veil && !reduce) hero.addEventListener('mousemove', e => {
+    const r = hero.getBoundingClientRect();
+    veil.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    veil.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  }, {passive:true});
+
+  /* скільки днів до весни */
+  (function(){
+    const el = document.querySelector('#spring-count span'); if (!el) return;
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    if (m >= 2 && m <= 4) { el.textContent = 'Весна вже тут'; return; }
+    if (m >= 5 && m <= 7) { el.textContent = 'Літо поруч із морем'; return; }
+    const target = new Date(m >= 8 ? y + 1 : y, 2, 1), days = Math.ceil((target - now) / 864e5);
+    const w = (n) => { const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'день' : (a >= 2 && a <= 4 && !(b >= 12 && b <= 14)) ? 'дні' : 'днів'; };
+    el.textContent = 'До весни ' + days + ' ' + w(days);
+  })();
+
+  /* плавна поява блоків при прокручуванні */
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(n => io.observe(n));
+  } else document.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
+})();
+
+/* «Мені пощастить» — випадковий тур */
+function luckyTour(btn){
+  let list = []; try{ list = toursData.filter(t => !t.hidden); }catch(e){}
+  if (!list.length || (btn && btn.classList.contains('rolling'))) return;
+  const label = btn && btn.querySelector('span'), old = label && label.textContent, pickT = list[Math.floor(Math.random()*list.length)];
+  if (btn) btn.classList.add('rolling');
+  let n = 0; const tick = setInterval(() => {
+    if (label) label.textContent = list[Math.floor(Math.random()*list.length)].title;
+    if (++n >= 9){ clearInterval(tick); if (btn) btn.classList.remove('rolling'); if (label) label.textContent = old;
+      if (window.__burstAt && btn){ const r = btn.getBoundingClientRect(); window.__burstAt(r.left + r.width/2, r.top, 18); }
+      openTourModal(pickT.id); }
+  }, 90);
+}
+
+/* «Мій настрій» — швидкий підбір турів за настроєм (використовує існуючі фільтри) */
+function moodPick(kind, btn){
+  const $ = id => document.getElementById(id);
+  $('s-country').value = 'all'; fillResorts(); $('s-query').value = '';
+  $('f-price').value = $('f-price').max; $('f-line').value = '0'; $('f-rating').value = 0; $('f-hot').checked = false;
+  document.querySelectorAll('.meal-cb, .amen-cb').forEach(c => c.checked = false);
+  document.querySelectorAll('.star-btn.bg-sky-600').forEach(b => toggleStar(b));
+  const amen = v => { const c = document.querySelector('.amen-cb[value="' + v + '"]'); if (c) c.checked = true; };
+  const star5 = () => { const b = [...document.querySelectorAll('.star-btn')].find(x => x.textContent.trim().startsWith('5')); if (b && !b.classList.contains('bg-sky-600')) toggleStar(b); };
+  const names = { romance:'Романтика', spa:'Тиша та СПА', family:'З дітьми', active:'Активно', budget:'Вигідно' };
+  if (kind === 'romance'){ $('f-line').value = '1'; $('f-rating').value = 9; }
+  if (kind === 'spa'){ amen('spa'); star5(); }
+  if (kind === 'family'){ amen('kids'); }
+  if (kind === 'active'){ amen('aqua'); }
+  if (kind === 'budget'){ $('f-price').value = 25000; }
+  onPriceInput(); onRatingInput(); switchTab('tours');
+  document.querySelectorAll('.mood-chip').forEach(c => c.classList.toggle('on', c === btn));
+  try{ toast('Настрій «' + names[kind] + '»: знайдено турів — ' + filtered.length, filtered.length ? 'ok' : 'info'); }catch(e){}
+  if (btn && window.__burstAt){ const r = btn.getBoundingClientRect(); window.__burstAt(r.left + r.width/2, r.top + 10, 14); }
+  $('hot').scrollIntoView({ behavior:'smooth' });
+}
+
+/* Якщо фото з папки hotels/ ще не завантажене — тихо підставляємо запасне фото */
+document.addEventListener('error', function(e){
+  const im = e.target; if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
+  const m = /(?:^|\/)hotels\/(\d+)(?:-(\d))?\.jpg/.exec(im.getAttribute('src') || ''); if (!m) return;
+  const pool = Object.values(IMG), idx = Math.max(0, toursData.findIndex(t => String(t.id) === m[1])), slot = m[2] ? (+m[2] - 1) : 0;
+  im.dataset.fb = '1'; im.src = pool[(idx + [0, 3, 6][slot]) % pool.length];
+}, true);
+
+/* ---------- Нічне небо: зорі, що мерехтять, і падаючі зірки (лише у темній темі) ---------- */
+(function(){
+  try{
+    const cv = document.getElementById('night'); if (!cv) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = cv.getContext('2d'), root = document.documentElement; let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), stars = [], shoots = [], t = 0, nextShoot = 3, running = false;
+    function build(){
+      W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      const n = Math.round(W*H/5200);
+      stars = Array.from({length:n}, () => ({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.5 + .55, ph: Math.random()*6.28, sp: .6 + Math.random()*1.6,
+        c: ['255,255,255','255,244,210','200,220,255'][(Math.random()*3)|0] }));
+    }
+    build(); addEventListener('resize', build);
+    function frame(){
+      if (!running) return; t += .016; ctx.clearRect(0,0,W,H);
+      for (const s of stars){ const k = .45 + .55*Math.sin(t*s.sp + s.ph); ctx.fillStyle = 'rgba(' + s.c + ',' + (.35 + .65*k) + ')'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r*(.8 + .3*k), 0, 6.2832); ctx.fill(); }
+      nextShoot -= .016;
+      if (nextShoot <= 0){ nextShoot = 6 + Math.random()*9; shoots.push({ x: Math.random()*W*.8, y: Math.random()*H*.35, vx: 7 + Math.random()*4, vy: 3 + Math.random()*2.5, life: 1 }); }
+      for (let i = shoots.length - 1; i >= 0; i--){
+        const q = shoots[i]; q.x += q.vx; q.y += q.vy; q.life -= .018;
+        if (q.life <= 0){ shoots.splice(i,1); continue; }
+        const g = ctx.createLinearGradient(q.x, q.y, q.x - q.vx*9, q.y - q.vy*9);
+        g.addColorStop(0, 'rgba(255,250,225,' + q.life + ')'); g.addColorStop(1, 'rgba(255,250,225,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx*9, q.y - q.vy*9); ctx.stroke();
+      }
+      requestAnimationFrame(frame);
+    }
+    function sync(){
+      const on = root.classList.contains('dark') && !document.hidden;
+      if (on && !running){ running = true; requestAnimationFrame(frame); } else if (!on) running = false;
+      const w = document.getElementById('wind-toggle'); if (w) w.title = root.classList.contains('dark') ? 'Світлячки: увімк./вимк.' : 'Пелюстки: увімк./вимк.';
+    }
+    new MutationObserver(sync).observe(root, { attributes:true, attributeFilter:['class'] });
+    document.addEventListener('visibilitychange', sync); sync();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
